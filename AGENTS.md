@@ -2,7 +2,7 @@
 
 このファイルは EvidenceShot で作業する coding agent 向けの規約です。システム構造、責務境界、データフロー、設計判断は [DESIGN.md](DESIGN.md) を正本とし、本書は変更時の制約と検証手順を扱います。
 
-Bun は `package.json` の `packageManager` (`bun@1.4.4`) を正本とする。`bunfig.toml` の `minimumReleaseAge = 86400` は従来の24時間の公開待機を維持し、例外は `minimumReleaseAgeExcludes`、依存の実行許可は `package.json` の `trustedDependencies` に置く。CI は `scripts/Initialize-BunBuild.ps1 -VersionFile package.json` で同じ実行環境を準備する。
+Bun は `package.json` の `packageManager` (`bun@1.4.5`) を正本とする。`bunfig.toml` の `minimumReleaseAge = 86400` は従来の24時間の公開待機を維持し、例外は `minimumReleaseAgeExcludes`、依存の実行許可は `package.json` の `trustedDependencies` に置く。CI は `scripts/Initialize-BunBuild.ps1 -VersionFile package.json` で同じ実行環境を準備する。
 
 ## 変更時の制約
 
@@ -20,7 +20,7 @@ Bun は `package.json` の `packageManager` (`bun@1.4.4`) を正本とする。`
 
 ## 開発コマンド
 
-CI と同じ Bun 1.4.4 を使用する。Chrome はルートの `manifest.json`、Firefox は生成した `firefox-build/manifest.json` を使用する。
+CI と同じ Bun 1.4.5 を使用する。Chrome はルートの `manifest.json`、Firefox は生成した `firefox-build/manifest.json` を使用する。
 
 ```bash
 bun install

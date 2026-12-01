@@ -10,7 +10,7 @@ EvidenceShot は、現在のタブを証跡向けに撮影して保存する Chr
 
 PNG で保存すると、画像内 (`iTXt` チャンク) に撮影 URL（クエリとハッシュは除外）・時刻・タイトル・拡張機能バージョン・画像データ (IDAT) の SHA-256 ハッシュが埋め込まれます。
 
-Bun 1.4.4 が入った環境で、リポジトリの [検証スクリプト](docs/verify-evidence.js) を使って画像データのハッシュが一致するか確認できます:
+Bun 1.4.5 が入った環境で、リポジトリの [検証スクリプト](docs/verify-evidence.js) を使って画像データのハッシュが一致するか確認できます:
 
 ```
 bun docs/verify-evidence.js path/to/screenshot.png
