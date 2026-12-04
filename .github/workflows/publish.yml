@@ -107,14 +107,15 @@ jobs:
       - name: 撮影処理の回帰テスト
         run: bun test tests/capture-regressions.test.js
 
+      # icons/icon-*.png は .gitignore 対象なので、Firefox ビルドと lint より前に生成する。
+      - name: アイコンを生成
+        run: bun scripts/generate-icons.js
+
       - name: Firefox 用ビルドを検証
         run: bun --bun run build:firefox
 
       - name: web-ext lint（Firefox 成果物）
         run: bun --bun run web-ext lint --source-dir firefox-build
-
-      - name: アイコンを生成
-        run: bun scripts/generate-icons.js
 
       - name: ZIP パッケージを作成
         run: |
