@@ -65,6 +65,7 @@ function buildFirefoxManifest() {
           'authenticationInfo',
           'personalCommunications',
         ],
+        optional: ['technicalAndInteraction'],
       },
     },
   };

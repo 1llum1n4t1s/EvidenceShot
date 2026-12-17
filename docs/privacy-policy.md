@@ -56,6 +56,7 @@ Only when you press "Contact support" in the settings popup and submit the form 
 
 - The email address, optional name, inquiry category, subject, and message you entered
 - Product ID, extension version, and locale
+- Browser type and version, OS type and version, and CPU architecture (used to investigate issues and respond to inquiries; on Firefox, only if you allow it)
 
 On first use, the six-digit code delivered by email is sent to Kagayoi Support to verify you. After verification, Kagayoi Support stores the inquiry and replies so that you and support staff can access them. Your captures, the content of pages you browse, and your capture settings are never sent.
 
