@@ -2,7 +2,7 @@
 
 [AGENTS.md](../../AGENTS.md) から分離した、ビルド・検証・開発ループの詳細です。
 
-CI と同じ Bun 1.4.5 を使用する。Chrome はルートの `manifest.json`、Firefox は生成した `firefox-build/manifest.json` を使用する。
+CI と同じ Bun 1.5.0 を使用する。Chrome はルートの `manifest.json`、Firefox は生成した `firefox-build/manifest.json` を使用する。
 
 ```bash
 bun --bun run generate-icons          # icons/ を生成

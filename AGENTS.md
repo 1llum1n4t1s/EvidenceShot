@@ -2,7 +2,7 @@
 
 EvidenceShot で作業する coding agent 向けの規約です。構造・責務・設計判断は [DESIGN.md](DESIGN.md) を正本とし、本書は変更時の制約と検証手順を扱います。詳細は `docs/agents/` に分け、該当作業の前に読みます。
 
-Bun は `package.json` の `packageManager` (`bun@1.4.5`) を正本とする。`bunfig.toml` の `minimumReleaseAge = 86400` は維持し、例外は `minimumReleaseAgeExcludes`、依存の実行許可は `package.json` の `trustedDependencies` に置く。CI は `scripts/Initialize-BunBuild.ps1 -VersionFile package.json` で同じ環境を準備する。
+Bun は `package.json` の `packageManager` (`bun@1.5.0`) を正本とする。`bunfig.toml` の `minimumReleaseAge = 86400` は維持し、例外は `minimumReleaseAgeExcludes`、依存の実行許可は `package.json` の `trustedDependencies` に置く。CI は `scripts/Initialize-BunBuild.ps1 -VersionFile package.json` で同じ環境を準備する。
 
 ## 変更時の制約
 
@@ -15,7 +15,7 @@ Bun は `package.json` の `packageManager` (`bun@1.4.5`) を正本とする。`
 - 起動経路はポップアップと `chrome.commands` に限定する。フローティングボタンや常時 `<all_urls>` 権限は追加せず、`activeTab` で都度注入する。
 - 計測には `bun scripts/build-perf.js` で生成する `perf-build/` を使い、配信物に含めない。
 - 権限変更時は `manifest.json` と `scripts/build-firefox.js` を照合する。問い合わせ専用 host permission と Firefox の収集区分は [権限とビルド成果物](docs/design/execution-contexts.md#権限とビルド成果物) の外部契約に合わせる。登録済みの `GECKO_ID` は維持する。
-- UI の文言は `_locales/{en,ja}/messages.json` へ反映する。タイムスタンプと左下固定テキストのデザイン・文字サイズは共通設定に連動させ、プレビューと保存画像の整合を確認する。
+- UI の文言は `_locales/{en,ja,zh_CN,zh_TW,ko,es,fr,de,pt_BR}/messages.json` の 9 言語すべてへ反映する。タイムスタンプと左下固定テキストのデザイン・文字サイズは共通設定に連動させ、プレビューと保存画像の整合を確認する。
 - 注釈・矢印・ハイライト・カーソル・任意オーバーレイ・ブラー・モザイクは追加しない。追加描画はタイムスタンプと左下固定テキストに限る。
 
 ## 開発コマンド
