@@ -4,10 +4,9 @@
     <meta charset="utf-8" />
     <title>EvidenceShot Background</title>
     <!--
-      Firefox MV3 用 event page。Chrome の MV3 では使われず、Firefox に同梱する
-      manifest.firefox.json 側で background.page にこの HTML を指定する。
-      Chrome は manifest.json で background.service_worker を使うので、このファイルは
-      Chrome ZIP からは除外される。
+      Firefox MV3 用 event page。scripts/build-firefox.js が firefox-build/manifest.json の
+      background.page にこの HTML を指定する。Chrome は manifest.json の
+      background.service_worker を使うので、ZIP に src ごと含まれても読み込まれない。
 
       offscreen.html と同じく、Canvas へのスタンプ描画で UDEV Gothic JPDOC を確実に
       使うため <link rel="preload"> と @font-face をここで宣言しておく。

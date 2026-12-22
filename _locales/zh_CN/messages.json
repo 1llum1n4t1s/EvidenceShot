@@ -36,7 +36,7 @@
     "message": "文件格式"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG（含篡改检测信息）"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "文件名前缀"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "例如：audit-2026（留空则使用网站名）"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "留空时使用 `screenshot-{domain}`。日期和扩展名会自动添加。"
+    "message": "例如：audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "复制到剪贴板"
@@ -69,7 +66,7 @@
     "message": "添加时间戳"
   },
   "popupNoteTimestampEnabled": {
-    "message": "在右下角烧录胶片相机风格的日期时间。"
+    "message": "在右下角加入截图日期和时间。"
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "包含时区"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "（时间戳已关闭）"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "（未设置左下角固定文字）"
-  },
   "popupLabelCaptureMode": {
     "message": "截图范围"
   },
@@ -157,58 +151,50 @@
       }
     }
   },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "已保存。因图像被分割，已跳过复制到剪贴板：$FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
   "optionTimestampStyleManuscript": {
-    "message": "证据：公文"
+    "message": "公文"
   },
   "optionTimestampStyleSeal": {
-    "message": "证据：朱印"
+    "message": "朱印"
   },
   "optionTimestampStyleLedger": {
-    "message": "证据：会计账簿"
+    "message": "会计账簿"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "证据：蓝图"
+    "message": "蓝图"
   },
   "optionTimestampStyleTerminal": {
-    "message": "证据：终端 CLI"
+    "message": "终端 CLI"
   },
   "optionTimestampStyleReceipt": {
-    "message": "证据：热敏小票"
+    "message": "热敏小票"
   },
   "optionTimestampStyleKraft": {
-    "message": "证据：牛皮纸标签"
+    "message": "牛皮纸标签"
   },
   "optionTimestampStyleCarbon": {
-    "message": "证据：复写纸"
+    "message": "复写纸"
   },
   "optionTimestampStyleStencil": {
-    "message": "证据：镂空字"
+    "message": "镂空字"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "证据：蜡封印章"
+    "message": "蜡封印章"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "证据：缩微胶片"
+    "message": "缩微胶片"
   },
   "optionTimestampStylePostit": {
-    "message": "个人：黄色便利贴"
+    "message": "黄色便利贴"
   },
   "optionTimestampStyleChalk": {
-    "message": "个人：黑板粉笔"
+    "message": "黑板粉笔"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "个人：打字机"
+    "message": "打字机"
   },
   "optionTimestampStyleNeon": {
-    "message": "个人：霓虹灯"
+    "message": "霓虹灯"
   },
   "optionTimestampSizeXs": {
     "message": "特小"
@@ -229,7 +215,7 @@
     "message": "仅可见区域（1 屏）"
   },
   "optionCaptureModeFullPage": {
-    "message": "整页（含版式）"
+    "message": "整页"
   },
   "optionCaptureModeMainColumn": {
     "message": "仅主要内容"
@@ -253,7 +239,7 @@
     "message": "调整滚动位置失败。"
   },
   "errCaptureScrollStalled": {
-    "message": "页面无法滚动到计划的截图位置，截图已中止。"
+    "message": "页面无法继续滚动，截图已中止。可以改为只截取可见区域。"
   },
   "errCaptureSliceTransferFailed": {
     "message": "传输截图分片数据失败。"
@@ -274,7 +260,7 @@
     "message": "无法开始下载。"
   },
   "errOffscreenNotReady": {
-    "message": "保存处理准备失败。offscreen 未能完成启动。"
+    "message": "无法准备保存。请重新启动浏览器后重试。"
   },
   "errCaptureTabSwitched": {
     "message": "因切换了标签页，截图已中止。请保持目标标签页处于活动状态后重试。"
@@ -283,58 +269,58 @@
     "message": "因页面发生跳转，截图已中止。请保持同一页面打开后重试。"
   },
   "errDownloadIdMissing": {
-    "message": "无法获取下载 ID。"
+    "message": "浏览器没有开始保存文件。请检查下载设置后重试。"
   },
   "errDownloadInterrupted": {
     "message": "下载在完成前被中断。"
   },
   "errCaptureSessionIdMissing": {
-    "message": "缺少截图会话 ID。"
+    "message": "截图在中途丢失。请重新截图。"
   },
   "errCaptureSessionMismatch": {
-    "message": "截图会话不匹配。"
+    "message": "与另一次截图混淆了。请重新截图。"
   },
   "errCaptureStepInvalid": {
-    "message": "截图位置无效。"
+    "message": "截图过程中页面发生了变化。请重新截图。"
   },
   "errCaptureCanvasTooLarge": {
-    "message": "截图画布超出预期大小。请更新到最新版本后重试。"
+    "message": "页面过大，无法保存为一张图片。请缩小窗口或只截取可见区域。"
   },
   "errViewportTooTall": {
-    "message": "视口过高，无法截图。请缩小窗口后重试。"
+    "message": "窗口过高，无法截图。请缩小窗口后重试。"
   },
   "errInvalidCaller": {
-    "message": "调用方无效。"
+    "message": "请求被拒绝。请刷新页面后重试。"
   },
   "errCallerNotAllowed": {
-    "message": "此调用方无权执行该操作。"
+    "message": "请求被拒绝。请刷新页面后重试。"
   },
   "errInvalidCallerUrl": {
-    "message": "调用方 URL 无效。"
+    "message": "请求被拒绝。请刷新页面后重试。"
   },
   "errChannelTokenMissing": {
-    "message": "缺少通道令牌。"
+    "message": "与页面的连接已断开。请刷新页面后重试。"
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "截图会话认证无效。"
+    "message": "无法确认截图内容。请重新截图。"
   },
   "errCaptureMetaMissing": {
-    "message": "未收到截图元数据。"
+    "message": "无法读取页面信息。请刷新页面后重试。"
   },
   "errImageSaveFailed": {
     "message": "保存图像失败。"
   },
   "errCaptureSessionNotFound": {
-    "message": "未找到截图会话。"
+    "message": "截图在中途丢失。请重新截图。"
   },
   "errCaptureSessionAuthFailed": {
-    "message": "截图会话认证失败。"
+    "message": "无法确认截图内容。请重新截图。"
   },
   "errCaptureDataInvalid": {
-    "message": "截图数据无效。"
+    "message": "无法读取截取的图像。请重新截图。"
   },
   "errCaptureMetaLoadFailed": {
-    "message": "加载截图元数据失败。"
+    "message": "无法读取页面信息。请刷新页面后重试。"
   },
   "errImageConvertFailed": {
     "message": "图像转换失败。"
@@ -356,6 +342,201 @@
   },
   "errCaptureSliceTooLarge": {
     "message": "截图数据过大。请缩小窗口后重试。"
+  },
+  "popupEvidenceNotePng": {
+    "message": "PNG 会嵌入页面 URL（不含查询参数和锚点）、标题、时间、扩展版本和图像哈希值，可检测篡改。它不是电子签名。"
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG 和 WEBP 不含篡改检测信息。需要时请选择 PNG。"
+  },
+  "popupSummaryDateOn": {
+    "message": "有日期"
+  },
+  "popupSummaryDateOff": {
+    "message": "无日期"
+  },
+  "popupSummaryCopyOn": {
+    "message": "复制"
+  },
+  "popupSummaryCopyOff": {
+    "message": "不复制"
+  },
+  "popupCancelButton": {
+    "message": "中止"
+  },
+  "popupStagePreparing": {
+    "message": "正在准备截图"
+  },
+  "popupStageCapturing": {
+    "message": "正在截图"
+  },
+  "popupStageSaving": {
+    "message": "正在保存"
+  },
+  "popupStageRestoring": {
+    "message": "正在恢复页面"
+  },
+  "popupStageCancelling": {
+    "message": "正在中止…"
+  },
+  "popupProgressScreens": {
+    "message": "第 $DONE$ 屏，共 $TOTAL$ 屏",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "第 $INDEX$ 个文件，共 $COUNT$ 个",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "请保持此标签页显示，不要关闭。"
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "关闭此窗口后将无法复制到剪贴板。"
+  },
+  "popupResultUnknown": {
+    "message": "无法确认截图结果。"
+  },
+  "popupStatusCancelled": {
+    "message": "已中止截图。"
+  },
+  "popupStatusPartial": {
+    "message": "共 $PLANNED$ 个文件，保存 $SAVED$ 个后停止：$REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "已分成 $COUNT$ 个文件保存：$FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "分割的图像不会复制到剪贴板。"
+  },
+  "popupShowInFolder": {
+    "message": "在文件夹中显示"
+  },
+  "popupFileNotFound": {
+    "message": "找不到文件。"
+  },
+  "popupLastCapture": {
+    "message": "上次截图"
+  },
+  "popupLastSaved": {
+    "message": "已保存"
+  },
+  "popupLastSavedCopied": {
+    "message": "已保存并复制"
+  },
+  "popupLastCopyFailed": {
+    "message": "已保存，复制失败"
+  },
+  "popupLastCopyPending": {
+    "message": "已保存，复制未完成"
+  },
+  "popupLastPartial": {
+    "message": "已保存 $PLANNED$ 个中的 $SAVED$ 个",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "已中止"
+  },
+  "popupLastFailed": {
+    "message": "失败"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "无法读取设置。当前显示默认值。"
+  },
+  "errSettingsLoadFailed": {
+    "message": "无法读取设置。请打开 EvidenceShot 后重试。"
+  },
+  "popupReloadButton": {
+    "message": "重新读取设置"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "无法保存设置。本次按画面上的设置截图。"
+  },
+  "popupCaptureViewportOnly": {
+    "message": "只截取可见区域"
+  },
+  "popupShortcutChangeButton": {
+    "message": "更改快捷键"
+  },
+  "popupFileNameExample": {
+    "message": "文件名示例：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "文件名中不能使用的字符或名称会被调整。"
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "开启时间戳或输入左下角文字后即可选择。"
+  },
+  "popupFooterShrunk": {
+    "message": "左下角文字较长，将缩小绘制。"
+  },
+  "popupFooterTruncated": {
+    "message": "左下角文字过长，末尾将用“…”省略。"
+  },
+  "popupFooterOmitted": {
+    "message": "日期旁没有空间，不会绘制左下角文字。"
+  },
+  "popupFooterMainColumnNote": {
+    "message": "“仅主要内容”的图像更窄，文字可能被进一步省略。"
+  },
+  "popupResultFooterTruncated": {
+    "message": "左下角文字的末尾已省略。"
+  },
+  "popupResultFooterOmitted": {
+    "message": "因没有空间，未绘制左下角文字。"
+  },
+  "optionGroupEvidence": {
+    "message": "证据"
+  },
+  "optionGroupPersonal": {
+    "message": "个人"
+  },
+  "popupShowSamplesButton": {
+    "message": "对比样式示例"
   },
   "languageAuto": {
     "message": "自动（跟随浏览器）"

@@ -36,7 +36,7 @@
     "message": "Formato de archivo"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG (con detección de manipulación)"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "Prefijo del nombre de archivo"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "p. ej., audit-2026 (vacío = nombre del sitio)"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "Si se deja vacío, se usa `screenshot-{domain}`. La fecha y la extensión se añaden automáticamente."
+    "message": "p. ej., audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "Copiar al portapapeles"
@@ -69,7 +66,7 @@
     "message": "Añadir marca de tiempo"
   },
   "popupNoteTimestampEnabled": {
-    "message": "Imprime en la esquina inferior derecha una fecha y hora al estilo de las cámaras de película."
+    "message": "Añade la fecha y hora de la captura en la esquina inferior derecha."
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "Incluir zona horaria"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "(Marca de tiempo desactivada)"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "(Texto fijo inferior izquierdo sin definir)"
-  },
   "popupLabelCaptureMode": {
     "message": "Área de captura"
   },
@@ -157,58 +151,50 @@
       }
     }
   },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "Guardado. Se omitió la copia al portapapeles porque la imagen se dividió en partes: $FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
   "optionTimestampStyleManuscript": {
-    "message": "Evidencia: Documento oficial"
+    "message": "Documento oficial"
   },
   "optionTimestampStyleSeal": {
-    "message": "Evidencia: Sello bermellón"
+    "message": "Sello bermellón"
   },
   "optionTimestampStyleLedger": {
-    "message": "Evidencia: Libro contable"
+    "message": "Libro contable"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "Evidencia: Plano azul"
+    "message": "Plano azul"
   },
   "optionTimestampStyleTerminal": {
-    "message": "Evidencia: Terminal CLI"
+    "message": "Terminal CLI"
   },
   "optionTimestampStyleReceipt": {
-    "message": "Evidencia: Recibo térmico"
+    "message": "Recibo térmico"
   },
   "optionTimestampStyleKraft": {
-    "message": "Evidencia: Etiqueta de papel kraft"
+    "message": "Etiqueta de papel kraft"
   },
   "optionTimestampStyleCarbon": {
-    "message": "Evidencia: Copia de papel carbón"
+    "message": "Copia de papel carbón"
   },
   "optionTimestampStyleStencil": {
-    "message": "Evidencia: Plantilla"
+    "message": "Plantilla"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "Evidencia: Sello de cera"
+    "message": "Sello de cera"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "Evidencia: Microficha"
+    "message": "Microficha"
   },
   "optionTimestampStylePostit": {
-    "message": "Personal: Nota adhesiva amarilla"
+    "message": "Nota adhesiva amarilla"
   },
   "optionTimestampStyleChalk": {
-    "message": "Personal: Tiza en pizarra"
+    "message": "Tiza en pizarra"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "Personal: Máquina de escribir"
+    "message": "Máquina de escribir"
   },
   "optionTimestampStyleNeon": {
-    "message": "Personal: Letrero de neón"
+    "message": "Letrero de neón"
   },
   "optionTimestampSizeXs": {
     "message": "Muy pequeño"
@@ -229,7 +215,7 @@
     "message": "Solo el área visible (1 pantalla)"
   },
   "optionCaptureModeFullPage": {
-    "message": "Página completa (con diseño)"
+    "message": "Página completa"
   },
   "optionCaptureModeMainColumn": {
     "message": "Solo el contenido principal"
@@ -253,7 +239,7 @@
     "message": "Error al ajustar la posición de desplazamiento."
   },
   "errCaptureScrollStalled": {
-    "message": "La captura se detuvo porque la página no pudo desplazarse hasta la posición de captura prevista."
+    "message": "La captura se detuvo porque la página no se podía desplazar más. Puede capturar solo el área visible."
   },
   "errCaptureSliceTransferFailed": {
     "message": "Error al transferir los datos del fragmento capturado."
@@ -274,7 +260,7 @@
     "message": "Error al iniciar la descarga."
   },
   "errOffscreenNotReady": {
-    "message": "Error al preparar el proceso de guardado. No se completó el inicio de offscreen."
+    "message": "No se pudo preparar el guardado. Reinicie el navegador e inténtelo de nuevo."
   },
   "errCaptureTabSwitched": {
     "message": "La captura se detuvo porque cambió de pestaña. Mantenga activa la pestaña de destino e inténtelo de nuevo."
@@ -283,58 +269,58 @@
     "message": "La captura se detuvo porque la página navegó a otra dirección. Mantenga abierta la misma página e inténtelo de nuevo."
   },
   "errDownloadIdMissing": {
-    "message": "No se pudo obtener el ID de la descarga."
+    "message": "El navegador no empezó a guardar el archivo. Revise los ajustes de descarga e inténtelo de nuevo."
   },
   "errDownloadInterrupted": {
     "message": "La descarga se interrumpió antes de completarse."
   },
   "errCaptureSessionIdMissing": {
-    "message": "Falta el ID de la sesión de captura."
+    "message": "La captura se perdió a medias. Capture de nuevo."
   },
   "errCaptureSessionMismatch": {
-    "message": "La sesión de captura no coincide."
+    "message": "La captura se confundió con otra. Capture de nuevo."
   },
   "errCaptureStepInvalid": {
-    "message": "Posición de captura no válida."
+    "message": "La página cambió durante la captura. Capture de nuevo."
   },
   "errCaptureCanvasTooLarge": {
-    "message": "El lienzo de captura es mayor de lo esperado. Actualice a la versión más reciente e inténtelo de nuevo."
+    "message": "La página es demasiado grande para guardarla en una sola imagen. Reduzca la ventana o capture solo el área visible."
   },
   "errViewportTooTall": {
-    "message": "El área visible es demasiado alta para capturarla. Reduzca el tamaño de la ventana e inténtelo de nuevo."
+    "message": "La ventana es demasiado alta para capturarla. Redúzcala e inténtelo de nuevo."
   },
   "errInvalidCaller": {
-    "message": "Origen de la llamada no válido."
+    "message": "Se rechazó la solicitud. Recargue la página e inténtelo de nuevo."
   },
   "errCallerNotAllowed": {
-    "message": "Este origen de la llamada no puede ejecutar esta acción."
+    "message": "Se rechazó la solicitud. Recargue la página e inténtelo de nuevo."
   },
   "errInvalidCallerUrl": {
-    "message": "URL del origen de la llamada no válida."
+    "message": "Se rechazó la solicitud. Recargue la página e inténtelo de nuevo."
   },
   "errChannelTokenMissing": {
-    "message": "Falta el token del canal."
+    "message": "Se perdió la conexión con la página. Recárguela e inténtelo de nuevo."
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "La autenticación de la sesión de captura no es válida."
+    "message": "No se pudo verificar la captura. Capture de nuevo."
   },
   "errCaptureMetaMissing": {
-    "message": "No se recibieron los metadatos de la captura."
+    "message": "No se pudo leer la información de la página. Recárguela e inténtelo de nuevo."
   },
   "errImageSaveFailed": {
     "message": "Error al guardar la imagen."
   },
   "errCaptureSessionNotFound": {
-    "message": "No se encontró la sesión de captura."
+    "message": "La captura se perdió a medias. Capture de nuevo."
   },
   "errCaptureSessionAuthFailed": {
-    "message": "Error de autenticación de la sesión de captura."
+    "message": "No se pudo verificar la captura. Capture de nuevo."
   },
   "errCaptureDataInvalid": {
-    "message": "Los datos capturados no son válidos."
+    "message": "No se pudo leer la imagen capturada. Capture de nuevo."
   },
   "errCaptureMetaLoadFailed": {
-    "message": "Error al cargar los metadatos de la captura."
+    "message": "No se pudo leer la información de la página. Recárguela e inténtelo de nuevo."
   },
   "errImageConvertFailed": {
     "message": "Error al convertir la imagen."
@@ -356,6 +342,201 @@
   },
   "errCaptureSliceTooLarge": {
     "message": "Los datos de la captura son demasiado grandes. Reduzca el tamaño de la ventana e inténtelo de nuevo."
+  },
+  "popupEvidenceNotePng": {
+    "message": "PNG incluye la URL de la página (sin consulta ni fragmento), el título, la hora, la versión de la extensión y un hash de la imagen para detectar manipulaciones. No es una firma digital."
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG y WEBP no incluyen datos para detectar manipulaciones. Elija PNG si los necesita."
+  },
+  "popupSummaryDateOn": {
+    "message": "Con fecha"
+  },
+  "popupSummaryDateOff": {
+    "message": "Sin fecha"
+  },
+  "popupSummaryCopyOn": {
+    "message": "Con copia"
+  },
+  "popupSummaryCopyOff": {
+    "message": "Sin copia"
+  },
+  "popupCancelButton": {
+    "message": "Cancelar"
+  },
+  "popupStagePreparing": {
+    "message": "Preparando la captura"
+  },
+  "popupStageCapturing": {
+    "message": "Capturando"
+  },
+  "popupStageSaving": {
+    "message": "Guardando"
+  },
+  "popupStageRestoring": {
+    "message": "Restaurando la página"
+  },
+  "popupStageCancelling": {
+    "message": "Cancelando…"
+  },
+  "popupProgressScreens": {
+    "message": "Pantalla $DONE$ de $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "Archivo $INDEX$ de $COUNT$",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "Mantenga esta pestaña a la vista y no la cierre."
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "Si cierra esta ventana, no se copiará al portapapeles."
+  },
+  "popupResultUnknown": {
+    "message": "No se pudo confirmar el resultado de la captura."
+  },
+  "popupStatusCancelled": {
+    "message": "Se canceló la captura."
+  },
+  "popupStatusPartial": {
+    "message": "Se detuvo tras guardar $SAVED$ de $PLANNED$ archivos: $REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "Guardado en $COUNT$ archivos: $FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "No se copia al portapapeles cuando la imagen se divide."
+  },
+  "popupShowInFolder": {
+    "message": "Mostrar en la carpeta"
+  },
+  "popupFileNotFound": {
+    "message": "No se encontró el archivo."
+  },
+  "popupLastCapture": {
+    "message": "Última captura"
+  },
+  "popupLastSaved": {
+    "message": "Guardada"
+  },
+  "popupLastSavedCopied": {
+    "message": "Guardada y copiada"
+  },
+  "popupLastCopyFailed": {
+    "message": "Guardada, pero no copiada"
+  },
+  "popupLastCopyPending": {
+    "message": "Guardada; la copia no terminó"
+  },
+  "popupLastPartial": {
+    "message": "$SAVED$ de $PLANNED$ archivos guardados",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "Cancelada"
+  },
+  "popupLastFailed": {
+    "message": "Fallida"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "No se pudieron cargar los ajustes. Se muestran los valores predeterminados."
+  },
+  "errSettingsLoadFailed": {
+    "message": "No se pudieron cargar los ajustes. Abra EvidenceShot e inténtelo de nuevo."
+  },
+  "popupReloadButton": {
+    "message": "Volver a cargar los ajustes"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "No se pudieron guardar los ajustes. Esta captura usa lo que se ve en pantalla."
+  },
+  "popupCaptureViewportOnly": {
+    "message": "Capturar solo el área visible"
+  },
+  "popupShortcutChangeButton": {
+    "message": "Cambiar atajo"
+  },
+  "popupFileNameExample": {
+    "message": "Ejemplo: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "Los caracteres o nombres no permitidos en un archivo se ajustan."
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "Active la fecha o escriba el texto inferior izquierdo para elegirlos."
+  },
+  "popupFooterShrunk": {
+    "message": "El texto inferior izquierdo es largo y se dibuja más pequeño."
+  },
+  "popupFooterTruncated": {
+    "message": "El texto inferior izquierdo es demasiado largo y su final se sustituye por «…»."
+  },
+  "popupFooterOmitted": {
+    "message": "No hay espacio junto a la fecha; no se dibuja el texto inferior izquierdo."
+  },
+  "popupFooterMainColumnNote": {
+    "message": "«Solo el contenido principal» genera una imagen más estrecha; el texto puede recortarse más."
+  },
+  "popupResultFooterTruncated": {
+    "message": "Se recortó el texto inferior izquierdo."
+  },
+  "popupResultFooterOmitted": {
+    "message": "El texto inferior izquierdo no se dibujó por falta de espacio."
+  },
+  "optionGroupEvidence": {
+    "message": "Evidencia"
+  },
+  "optionGroupPersonal": {
+    "message": "Personal"
+  },
+  "popupShowSamplesButton": {
+    "message": "Comparar muestras de diseño"
   },
   "languageAuto": {
     "message": "Automático (navegador)"

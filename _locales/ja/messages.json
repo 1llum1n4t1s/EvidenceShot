@@ -36,7 +36,7 @@
     "message": "保存形式"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG（改ざん検知情報あり）"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "ファイル名の先頭"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "例: audit-2026（空欄でサイト名を自動）"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "空欄のときは `screenshot-ドメイン名` が使われます。日時と拡張子は自動で付きます。"
+    "message": "例: audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "クリップボードにもコピー"
@@ -69,7 +66,7 @@
     "message": "日付を入れる"
   },
   "popupNoteTimestampEnabled": {
-    "message": "右下に昔のフィルムカメラ風の日時を焼き込みます。"
+    "message": "右下に撮影日時を入れます。"
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "タイムゾーンを含める"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "（タイムスタンプ OFF）"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "（左下固定テキスト 未設定）"
-  },
   "popupLabelCaptureMode": {
     "message": "撮影範囲"
   },
@@ -157,58 +151,50 @@
       }
     }
   },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "保存しました。画像が分割されたためクリップボードコピーはスキップしました: $FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
   "optionTimestampStyleManuscript": {
-    "message": "証跡: 公文書"
+    "message": "公文書"
   },
   "optionTimestampStyleSeal": {
-    "message": "証跡: 朱印 (角印)"
+    "message": "朱印 (角印)"
   },
   "optionTimestampStyleLedger": {
-    "message": "証跡: 会計台帳"
+    "message": "会計台帳"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "証跡: 青焼き図面"
+    "message": "青焼き図面"
   },
   "optionTimestampStyleTerminal": {
-    "message": "証跡: ターミナル"
+    "message": "ターミナル"
   },
   "optionTimestampStyleReceipt": {
-    "message": "証跡: 感熱レシート"
+    "message": "感熱レシート"
   },
   "optionTimestampStyleKraft": {
-    "message": "証跡: クラフト紙タグ"
+    "message": "クラフト紙タグ"
   },
   "optionTimestampStyleCarbon": {
-    "message": "証跡: カーボン複写"
+    "message": "カーボン複写"
   },
   "optionTimestampStyleStencil": {
-    "message": "証跡: ステンシル"
+    "message": "ステンシル"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "証跡: 蝋封スタンプ"
+    "message": "蝋封スタンプ"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "証跡: マイクロフィルム"
+    "message": "マイクロフィルム"
   },
   "optionTimestampStylePostit": {
-    "message": "私用: 黄色付箋"
+    "message": "黄色付箋"
   },
   "optionTimestampStyleChalk": {
-    "message": "私用: 黒板チョーク"
+    "message": "黒板チョーク"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "私用: タイプライター"
+    "message": "タイプライター"
   },
   "optionTimestampStyleNeon": {
-    "message": "私用: ネオンサイン"
+    "message": "ネオンサイン"
   },
   "optionTimestampSizeXs": {
     "message": "極小"
@@ -229,10 +215,10 @@
     "message": "表示中のみ（1画面）"
   },
   "optionCaptureModeFullPage": {
-    "message": "ページ全体（レイアウト込み）"
+    "message": "ページ全体"
   },
   "optionCaptureModeMainColumn": {
-    "message": "中央本文のみ（主カラム）"
+    "message": "本文だけ"
   },
   "errTargetTabNotFound": {
     "message": "撮影対象のタブを見つけられませんでした。"
@@ -253,7 +239,7 @@
     "message": "スクロール位置の調整に失敗しました。"
   },
   "errCaptureScrollStalled": {
-    "message": "ページを計画した撮影位置までスクロールできなかったため中止しました。"
+    "message": "ページがそれ以上スクロールできなかったため中止しました。表示中の部分だけなら撮影できます。"
   },
   "errCaptureSliceTransferFailed": {
     "message": "撮影データの受け渡しに失敗しました。"
@@ -274,7 +260,7 @@
     "message": "ダウンロードの開始に失敗しました。"
   },
   "errOffscreenNotReady": {
-    "message": "保存処理の準備に失敗しました。offscreen の起動が完了しませんでした。"
+    "message": "保存の準備ができませんでした。ブラウザを再起動してもう一度お試しください。"
   },
   "errCaptureTabSwitched": {
     "message": "撮影中に別タブへ切り替わったため中止しました。対象タブを開いたまま再度お試しください。"
@@ -283,58 +269,58 @@
     "message": "撮影中にページが移動したため中止しました。同じページを表示したままもう一度お試しください。"
   },
   "errDownloadIdMissing": {
-    "message": "ダウンロードIDを取得できませんでした。"
+    "message": "ブラウザがファイルの保存を始めませんでした。ダウンロードの設定を確認して、もう一度お試しください。"
   },
   "errDownloadInterrupted": {
     "message": "ダウンロードが完了する前に中断されました。"
   },
   "errCaptureSessionIdMissing": {
-    "message": "撮影セッションIDがありません。"
+    "message": "撮影が途中で失われました。もう一度撮影してください。"
   },
   "errCaptureSessionMismatch": {
-    "message": "撮影セッションが一致しません。"
+    "message": "別の撮影と取り違えました。もう一度撮影してください。"
   },
   "errCaptureStepInvalid": {
-    "message": "無効な撮影位置です。"
+    "message": "撮影中にページが変化しました。もう一度撮影してください。"
   },
   "errCaptureCanvasTooLarge": {
-    "message": "撮影キャンバスの想定サイズが大きすぎます。拡張機能を最新版に更新して再度お試しください。"
+    "message": "ページが大きすぎて1枚に保存できません。ウィンドウを小さくするか、表示中のみで撮影してください。"
   },
   "errViewportTooTall": {
-    "message": "ビューポートが大きすぎるため撮影できません。ウィンドウを小さくして再度お試しください。"
+    "message": "ウィンドウが縦に大きすぎて撮影できません。小さくしてもう一度お試しください。"
   },
   "errInvalidCaller": {
-    "message": "不正な呼び出し元です。"
+    "message": "操作を受け付けられませんでした。ページを再読み込みしてもう一度お試しください。"
   },
   "errCallerNotAllowed": {
-    "message": "この呼び出し元からは実行できません。"
+    "message": "操作を受け付けられませんでした。ページを再読み込みしてもう一度お試しください。"
   },
   "errInvalidCallerUrl": {
-    "message": "不正な呼び出し元URLです。"
+    "message": "操作を受け付けられませんでした。ページを再読み込みしてもう一度お試しください。"
   },
   "errChannelTokenMissing": {
-    "message": "認証トークンが不足しています。"
+    "message": "ページとの接続が切れました。ページを再読み込みしてもう一度お試しください。"
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "撮影セッション認証が不正です。"
+    "message": "撮影の内容を確認できませんでした。もう一度撮影してください。"
   },
   "errCaptureMetaMissing": {
-    "message": "撮影メタデータを受け取れませんでした。"
+    "message": "ページの情報を読み取れませんでした。ページを再読み込みしてもう一度お試しください。"
   },
   "errImageSaveFailed": {
     "message": "画像の保存に失敗しました。"
   },
   "errCaptureSessionNotFound": {
-    "message": "撮影セッションが見つかりません。"
+    "message": "撮影が途中で失われました。もう一度撮影してください。"
   },
   "errCaptureSessionAuthFailed": {
-    "message": "撮影セッション認証に失敗しました。"
+    "message": "撮影の内容を確認できませんでした。もう一度撮影してください。"
   },
   "errCaptureDataInvalid": {
-    "message": "撮影データが不正です。"
+    "message": "撮影した画像を読み取れませんでした。もう一度撮影してください。"
   },
   "errCaptureMetaLoadFailed": {
-    "message": "撮影メタデータを取得できませんでした。"
+    "message": "ページの情報を読み取れませんでした。ページを再読み込みしてもう一度お試しください。"
   },
   "errImageConvertFailed": {
     "message": "画像の変換に失敗しました。"
@@ -356,6 +342,201 @@
   },
   "errCaptureSliceTooLarge": {
     "message": "撮影データが大きすぎます。ウィンドウを小さくして再度お試しください。"
+  },
+  "popupEvidenceNotePng": {
+    "message": "PNG には、ページのURL（?以降と#以降を除く）・タイトル・日時・拡張機能の版・画像のハッシュ値を埋め込み、改ざんを検知できます。電子署名ではありません。"
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG と WEBP には改ざん検知情報が入りません。必要な場合は PNG を選んでください。"
+  },
+  "popupSummaryDateOn": {
+    "message": "日付あり"
+  },
+  "popupSummaryDateOff": {
+    "message": "日付なし"
+  },
+  "popupSummaryCopyOn": {
+    "message": "コピーあり"
+  },
+  "popupSummaryCopyOff": {
+    "message": "コピーなし"
+  },
+  "popupCancelButton": {
+    "message": "中止"
+  },
+  "popupStagePreparing": {
+    "message": "撮影を準備しています"
+  },
+  "popupStageCapturing": {
+    "message": "撮影しています"
+  },
+  "popupStageSaving": {
+    "message": "保存しています"
+  },
+  "popupStageRestoring": {
+    "message": "ページを元に戻しています"
+  },
+  "popupStageCancelling": {
+    "message": "中止しています…"
+  },
+  "popupProgressScreens": {
+    "message": "$TOTAL$画面中$DONE$画面",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "$COUNT$ファイル中$INDEX$つ目",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "このタブを表示したままにして、閉じないでください。"
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "この画面を閉じるとクリップボードにコピーできません。"
+  },
+  "popupResultUnknown": {
+    "message": "撮影の結果を確認できませんでした。"
+  },
+  "popupStatusCancelled": {
+    "message": "撮影を中止しました。"
+  },
+  "popupStatusPartial": {
+    "message": "$PLANNED$枚中$SAVED$枚を保存して止まりました: $REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "$COUNT$ファイルに分けて保存しました: $FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "分割したため、クリップボードコピーは行っていません。"
+  },
+  "popupShowInFolder": {
+    "message": "フォルダーで表示"
+  },
+  "popupFileNotFound": {
+    "message": "ファイルが見つかりません。"
+  },
+  "popupLastCapture": {
+    "message": "前回の撮影"
+  },
+  "popupLastSaved": {
+    "message": "保存済み"
+  },
+  "popupLastSavedCopied": {
+    "message": "保存・コピー済み"
+  },
+  "popupLastCopyFailed": {
+    "message": "保存済み・コピーは失敗"
+  },
+  "popupLastCopyPending": {
+    "message": "保存済み・コピーは未完了"
+  },
+  "popupLastPartial": {
+    "message": "$PLANNED$枚中$SAVED$枚を保存",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "中止"
+  },
+  "popupLastFailed": {
+    "message": "失敗"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "設定を読み込めませんでした。既定値を表示しています。"
+  },
+  "errSettingsLoadFailed": {
+    "message": "設定を読み込めませんでした。EvidenceShot を開いてもう一度お試しください。"
+  },
+  "popupReloadButton": {
+    "message": "設定を再読み込み"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "設定を保存できませんでした。今回は画面の設定で撮影します。"
+  },
+  "popupCaptureViewportOnly": {
+    "message": "表示中のみで撮影"
+  },
+  "popupShortcutChangeButton": {
+    "message": "ショートカットを変更"
+  },
+  "popupFileNameExample": {
+    "message": "ファイル名の例: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "ファイル名に使えない文字や名前は調整されます。"
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "日付か左下の文字を入れると選べます。"
+  },
+  "popupFooterShrunk": {
+    "message": "左下の文字が長いため、小さくして描きます。"
+  },
+  "popupFooterTruncated": {
+    "message": "左下の文字が長すぎるため、末尾を「…」に省略します。"
+  },
+  "popupFooterOmitted": {
+    "message": "日時の横に余地がないため、左下の文字は描きません。"
+  },
+  "popupFooterMainColumnNote": {
+    "message": "「本文だけ」は画像の幅が狭くなるため、文字がさらに省略されることがあります。"
+  },
+  "popupResultFooterTruncated": {
+    "message": "左下の文字は末尾を省略しました。"
+  },
+  "popupResultFooterOmitted": {
+    "message": "左下の文字は余地がないため描いていません。"
+  },
+  "optionGroupEvidence": {
+    "message": "証跡向け"
+  },
+  "optionGroupPersonal": {
+    "message": "私用"
+  },
+  "popupShowSamplesButton": {
+    "message": "デザインの見本"
   },
   "languageAuto": {
     "message": "自動（ブラウザ）"

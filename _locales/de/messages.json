@@ -36,7 +36,7 @@
     "message": "Dateiformat"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG (mit Manipulationserkennung)"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "Dateinamenpräfix"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "z. B. audit-2026 (leer = Websitename)"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "Bei leerem Feld wird `screenshot-{domain}` verwendet. Datum und Dateiendung werden automatisch angehängt."
+    "message": "z. B. audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "In die Zwischenablage kopieren"
@@ -69,7 +66,7 @@
     "message": "Zeitstempel hinzufügen"
   },
   "popupNoteTimestampEnabled": {
-    "message": "Brennt unten rechts Datum und Uhrzeit im Stil einer Filmkamera ins Bild ein."
+    "message": "Fügt unten rechts Datum und Uhrzeit der Aufnahme ein."
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "Zeitzone einbeziehen"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "(Zeitstempel aus)"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "(Fester Text unten links nicht festgelegt)"
-  },
   "popupLabelCaptureMode": {
     "message": "Aufnahmebereich"
   },
@@ -157,58 +151,50 @@
       }
     }
   },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "Gespeichert. Das Kopieren in die Zwischenablage wurde übersprungen, weil das Bild in mehrere Teile aufgeteilt wurde: $FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
   "optionTimestampStyleManuscript": {
-    "message": "Nachweis: Amtliches Dokument"
+    "message": "Amtliches Dokument"
   },
   "optionTimestampStyleSeal": {
-    "message": "Nachweis: Zinnoberrotes Siegel"
+    "message": "Zinnoberrotes Siegel"
   },
   "optionTimestampStyleLedger": {
-    "message": "Nachweis: Buchhaltungsjournal"
+    "message": "Buchhaltungsjournal"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "Nachweis: Blaupause"
+    "message": "Blaupause"
   },
   "optionTimestampStyleTerminal": {
-    "message": "Nachweis: Terminal-CLI"
+    "message": "Terminal-CLI"
   },
   "optionTimestampStyleReceipt": {
-    "message": "Nachweis: Thermobon"
+    "message": "Thermobon"
   },
   "optionTimestampStyleKraft": {
-    "message": "Nachweis: Kraftpapier-Anhänger"
+    "message": "Kraftpapier-Anhänger"
   },
   "optionTimestampStyleCarbon": {
-    "message": "Nachweis: Durchschlag"
+    "message": "Durchschlag"
   },
   "optionTimestampStyleStencil": {
-    "message": "Nachweis: Schablone"
+    "message": "Schablone"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "Nachweis: Wachssiegel"
+    "message": "Wachssiegel"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "Nachweis: Mikrofiche"
+    "message": "Mikrofiche"
   },
   "optionTimestampStylePostit": {
-    "message": "Privat: Gelbe Haftnotiz"
+    "message": "Gelbe Haftnotiz"
   },
   "optionTimestampStyleChalk": {
-    "message": "Privat: Kreidetafel"
+    "message": "Kreidetafel"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "Privat: Schreibmaschine"
+    "message": "Schreibmaschine"
   },
   "optionTimestampStyleNeon": {
-    "message": "Privat: Neonschild"
+    "message": "Neonschild"
   },
   "optionTimestampSizeXs": {
     "message": "Sehr klein"
@@ -229,7 +215,7 @@
     "message": "Nur sichtbarer Bereich (1 Bildschirm)"
   },
   "optionCaptureModeFullPage": {
-    "message": "Ganze Seite (mit Layout)"
+    "message": "Ganze Seite"
   },
   "optionCaptureModeMainColumn": {
     "message": "Nur Hauptinhalt"
@@ -253,7 +239,7 @@
     "message": "Die Scrollposition konnte nicht angepasst werden."
   },
   "errCaptureScrollStalled": {
-    "message": "Die Aufnahme wurde abgebrochen, weil die Seite nicht zur geplanten Aufnahmeposition scrollen konnte."
+    "message": "Die Aufnahme wurde abgebrochen, weil sich die Seite nicht weiter scrollen ließ. Sie können stattdessen nur den sichtbaren Bereich aufnehmen."
   },
   "errCaptureSliceTransferFailed": {
     "message": "Die Daten des aufgenommenen Abschnitts konnten nicht übertragen werden."
@@ -274,7 +260,7 @@
     "message": "Der Download konnte nicht gestartet werden."
   },
   "errOffscreenNotReady": {
-    "message": "Das Speichern konnte nicht vorbereitet werden. Der Start von Offscreen wurde nicht abgeschlossen."
+    "message": "Das Speichern konnte nicht vorbereitet werden. Starten Sie den Browser neu und versuchen Sie es erneut."
   },
   "errCaptureTabSwitched": {
     "message": "Die Aufnahme wurde abgebrochen, weil Sie den Tab gewechselt haben. Lassen Sie den Ziel-Tab aktiv und versuchen Sie es erneut."
@@ -283,58 +269,58 @@
     "message": "Die Aufnahme wurde abgebrochen, weil die Seite gewechselt hat. Lassen Sie dieselbe Seite geöffnet und versuchen Sie es erneut."
   },
   "errDownloadIdMissing": {
-    "message": "Die Download-ID konnte nicht abgerufen werden."
+    "message": "Der Browser hat das Speichern der Datei nicht gestartet. Prüfen Sie die Download-Einstellungen und versuchen Sie es erneut."
   },
   "errDownloadInterrupted": {
     "message": "Der Download wurde vor dem Abschluss unterbrochen."
   },
   "errCaptureSessionIdMissing": {
-    "message": "Die ID der Aufnahmesitzung fehlt."
+    "message": "Die Aufnahme ging unterwegs verloren. Bitte nehmen Sie erneut auf."
   },
   "errCaptureSessionMismatch": {
-    "message": "Die Aufnahmesitzung stimmt nicht überein."
+    "message": "Die Aufnahme wurde mit einer anderen verwechselt. Bitte nehmen Sie erneut auf."
   },
   "errCaptureStepInvalid": {
-    "message": "Ungültige Aufnahmeposition."
+    "message": "Die Seite hat sich während der Aufnahme geändert. Bitte nehmen Sie erneut auf."
   },
   "errCaptureCanvasTooLarge": {
-    "message": "Die Aufnahmefläche ist größer als erwartet. Aktualisieren Sie auf die neueste Version und versuchen Sie es erneut."
+    "message": "Die Seite ist zu groß für ein einzelnes Bild. Verkleinern Sie das Fenster oder nehmen Sie nur den sichtbaren Bereich auf."
   },
   "errViewportTooTall": {
-    "message": "Der sichtbare Bereich ist zu hoch für eine Aufnahme. Verkleinern Sie das Fenster und versuchen Sie es erneut."
+    "message": "Das Fenster ist für eine Aufnahme zu hoch. Verkleinern Sie es und versuchen Sie es erneut."
   },
   "errInvalidCaller": {
-    "message": "Ungültiger Aufrufer."
+    "message": "Die Anfrage wurde abgelehnt. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "errCallerNotAllowed": {
-    "message": "Dieser Aufrufer darf diese Aktion nicht ausführen."
+    "message": "Die Anfrage wurde abgelehnt. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "errInvalidCallerUrl": {
-    "message": "Ungültige Aufrufer-URL."
+    "message": "Die Anfrage wurde abgelehnt. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "errChannelTokenMissing": {
-    "message": "Das Kanal-Token fehlt."
+    "message": "Die Verbindung zur Seite wurde getrennt. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "Die Authentifizierung der Aufnahmesitzung ist ungültig."
+    "message": "Die Aufnahme konnte nicht überprüft werden. Bitte nehmen Sie erneut auf."
   },
   "errCaptureMetaMissing": {
-    "message": "Die Metadaten der Aufnahme wurden nicht empfangen."
+    "message": "Die Seiteninformationen konnten nicht gelesen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "errImageSaveFailed": {
     "message": "Das Bild konnte nicht gespeichert werden."
   },
   "errCaptureSessionNotFound": {
-    "message": "Aufnahmesitzung nicht gefunden."
+    "message": "Die Aufnahme ging unterwegs verloren. Bitte nehmen Sie erneut auf."
   },
   "errCaptureSessionAuthFailed": {
-    "message": "Die Authentifizierung der Aufnahmesitzung ist fehlgeschlagen."
+    "message": "Die Aufnahme konnte nicht überprüft werden. Bitte nehmen Sie erneut auf."
   },
   "errCaptureDataInvalid": {
-    "message": "Die aufgenommenen Daten sind ungültig."
+    "message": "Das aufgenommene Bild konnte nicht gelesen werden. Bitte nehmen Sie erneut auf."
   },
   "errCaptureMetaLoadFailed": {
-    "message": "Die Metadaten der Aufnahme konnten nicht geladen werden."
+    "message": "Die Seiteninformationen konnten nicht gelesen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
   "errImageConvertFailed": {
     "message": "Die Bildkonvertierung ist fehlgeschlagen."
@@ -356,6 +342,201 @@
   },
   "errCaptureSliceTooLarge": {
     "message": "Die Aufnahmedaten sind zu groß. Verkleinern Sie das Fenster und versuchen Sie es erneut."
+  },
+  "popupEvidenceNotePng": {
+    "message": "PNG bettet die Seiten-URL (ohne Query und Hash), Titel, Zeit, Erweiterungsversion und einen Bild-Hash ein, um Manipulationen zu erkennen. Dies ist keine digitale Signatur."
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG und WEBP enthalten keine Daten zur Manipulationserkennung. Wählen Sie bei Bedarf PNG."
+  },
+  "popupSummaryDateOn": {
+    "message": "Mit Zeitstempel"
+  },
+  "popupSummaryDateOff": {
+    "message": "Ohne Zeitstempel"
+  },
+  "popupSummaryCopyOn": {
+    "message": "Mit Kopie"
+  },
+  "popupSummaryCopyOff": {
+    "message": "Ohne Kopie"
+  },
+  "popupCancelButton": {
+    "message": "Abbrechen"
+  },
+  "popupStagePreparing": {
+    "message": "Aufnahme wird vorbereitet"
+  },
+  "popupStageCapturing": {
+    "message": "Aufnahme läuft"
+  },
+  "popupStageSaving": {
+    "message": "Wird gespeichert"
+  },
+  "popupStageRestoring": {
+    "message": "Seite wird wiederhergestellt"
+  },
+  "popupStageCancelling": {
+    "message": "Wird abgebrochen…"
+  },
+  "popupProgressScreens": {
+    "message": "Bildschirm $DONE$ von $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "Datei $INDEX$ von $COUNT$",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "Lassen Sie diesen Tab sichtbar und schließen Sie ihn nicht."
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "Wenn Sie dieses Fenster schließen, wird nicht in die Zwischenablage kopiert."
+  },
+  "popupResultUnknown": {
+    "message": "Das Ergebnis der Aufnahme konnte nicht bestätigt werden."
+  },
+  "popupStatusCancelled": {
+    "message": "Die Aufnahme wurde abgebrochen."
+  },
+  "popupStatusPartial": {
+    "message": "Nach $SAVED$ von $PLANNED$ Dateien abgebrochen: $REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "In $COUNT$ Dateien gespeichert: $FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "Bei aufgeteilten Bildern wird nicht in die Zwischenablage kopiert."
+  },
+  "popupShowInFolder": {
+    "message": "Im Ordner anzeigen"
+  },
+  "popupFileNotFound": {
+    "message": "Die Datei wurde nicht gefunden."
+  },
+  "popupLastCapture": {
+    "message": "Letzte Aufnahme"
+  },
+  "popupLastSaved": {
+    "message": "Gespeichert"
+  },
+  "popupLastSavedCopied": {
+    "message": "Gespeichert und kopiert"
+  },
+  "popupLastCopyFailed": {
+    "message": "Gespeichert, aber nicht kopiert"
+  },
+  "popupLastCopyPending": {
+    "message": "Gespeichert; Kopieren nicht abgeschlossen"
+  },
+  "popupLastPartial": {
+    "message": "$SAVED$ von $PLANNED$ Dateien gespeichert",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "Abgebrochen"
+  },
+  "popupLastFailed": {
+    "message": "Fehlgeschlagen"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "Die Einstellungen konnten nicht geladen werden. Es werden Standardwerte angezeigt."
+  },
+  "errSettingsLoadFailed": {
+    "message": "Die Einstellungen konnten nicht geladen werden. Öffnen Sie EvidenceShot und versuchen Sie es erneut."
+  },
+  "popupReloadButton": {
+    "message": "Einstellungen neu laden"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "Die Einstellungen konnten nicht gespeichert werden. Diese Aufnahme verwendet die angezeigten Werte."
+  },
+  "popupCaptureViewportOnly": {
+    "message": "Nur den sichtbaren Bereich aufnehmen"
+  },
+  "popupShortcutChangeButton": {
+    "message": "Tastenkürzel ändern"
+  },
+  "popupFileNameExample": {
+    "message": "Beispiel: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "Im Dateinamen unzulässige Zeichen oder Namen werden angepasst."
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "Zum Auswählen den Zeitstempel aktivieren oder Text unten links eingeben."
+  },
+  "popupFooterShrunk": {
+    "message": "Der Text unten links ist lang und wird kleiner dargestellt."
+  },
+  "popupFooterTruncated": {
+    "message": "Der Text unten links ist zu lang; das Ende wird durch „…“ ersetzt."
+  },
+  "popupFooterOmitted": {
+    "message": "Neben dem Zeitstempel ist kein Platz; der Text unten links wird nicht dargestellt."
+  },
+  "popupFooterMainColumnNote": {
+    "message": "„Nur Hauptinhalt“ ergibt ein schmaleres Bild, der Text kann stärker gekürzt werden."
+  },
+  "popupResultFooterTruncated": {
+    "message": "Der Text unten links wurde gekürzt."
+  },
+  "popupResultFooterOmitted": {
+    "message": "Der Text unten links wurde aus Platzmangel nicht dargestellt."
+  },
+  "optionGroupEvidence": {
+    "message": "Nachweis"
+  },
+  "optionGroupPersonal": {
+    "message": "Privat"
+  },
+  "popupShowSamplesButton": {
+    "message": "Designbeispiele vergleichen"
   },
   "languageAuto": {
     "message": "Automatisch (Browser)"

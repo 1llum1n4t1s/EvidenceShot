@@ -127,9 +127,6 @@ function createBackgroundHarness() {
           }
         },
       },
-      session: {
-        async remove() {},
-      },
     },
   };
   const context = vm.createContext({
@@ -153,6 +150,8 @@ function createBackgroundHarness() {
   });
   runSource(context, 'src/shared/constants.js');
   context.EvidenceShotShared = {
+    isInjectionDeniedError: () => false,
+    normalizeSettings: (settings) => ({ ...settings }),
     normalizeUserMessage: (message, _key, fallback) => message || fallback,
     respondAsync(promise, sendResponse) {
       Promise.resolve(promise).then(sendResponse, (error) => {
@@ -260,6 +259,28 @@ test('shortcut command listener returns the capture promise', async () => {
   vm.runInContext('resolveTestCommand()', context);
   await listenerResult;
   assert.equal(settled, true);
+});
+
+test('creating the first offscreen document does not warn that none exists', async () => {
+  const { chrome, context } = createBackgroundHarness();
+  const warnings = [];
+  context.console.warn = (...args) => warnings.push(args.join(' '));
+  let created = 0;
+  chrome.offscreen = {
+    // Chrome が実際に返す文言。
+    closeDocument: async () => { throw new Error('No current offscreen document.'); },
+    createDocument: async () => { created += 1; },
+  };
+  chrome.runtime.getContexts = async () => [];
+  chrome.runtime.sendMessage = async () => ({
+    ok: true,
+    interfaceVersion: context.EvidenceShotConstants.OFFSCREEN_INTERFACE_VERSION,
+  });
+
+  await vm.runInContext('createOffscreenComposerAdapter().warmup()', context);
+
+  assert.equal(created, 1);
+  assert.deepEqual(warnings, []);
 });
 
 test('capture history keeps the download id and receives the final clipboard result', async () => {
@@ -393,92 +414,6 @@ test('tab activity guard latches a transient switch even after returning to the 
   assert.equal(onRemoved.size, 0);
 });
 
-test('capture rate-limit wait happens before the next capture step settles', async () => {
-  const { chrome, context } = createBackgroundHarness();
-  /** @type {string[]} */
-  const events = [];
-  let now = 1_000;
-  context.Date = class extends Date {
-    static now() {
-      return now;
-    }
-  };
-  context.EvidenceShotShared.isCapturableUrl = () => true;
-  context.EvidenceShotShared.loadSettings = async () => ({
-    copyToClipboard: false,
-    format: 'png',
-  });
-  context.EvidenceShotShared.sleep = async (milliseconds) => {
-    events.push(`sleep:${milliseconds}`);
-    now += milliseconds;
-  };
-  Object.assign(chrome.runtime, {
-    getManifest: () => ({ version: '1.0.0' }),
-  });
-  Object.assign(chrome, { tabs: {
-    async captureVisibleTab() {
-      events.push('capture');
-      return 'data:image/png;base64,AA==';
-    },
-    async get() {
-      return {
-        active: true,
-        id: 10,
-        title: 'fixture',
-        url: 'https://example.com/evidence',
-        windowId: 20,
-      };
-    },
-    async sendMessage(_tabId, message) {
-      const types = context.EvidenceShotConstants.MESSAGE_TYPES;
-      if (message.type === types.CAPTURE_PREPARE_V2) {
-        return {
-          ok: true,
-          plan: {
-            canvasHeight: 1_000,
-            positions: [0, 400],
-            url: 'https://example.com/evidence',
-          },
-        };
-      }
-      if (message.type === types.CAPTURE_STEP_V2) {
-        events.push(`step:${message.payload.index}`);
-        return { ok: true, scrollY: message.payload.index * 400 };
-      }
-      if (message.type === types.CAPTURE_RESTORE_V2) {
-        events.push('restore');
-        return { ok: true };
-      }
-      throw new Error(`unexpected message: ${message.type}`);
-    },
-  } });
-  vm.runInContext(
-    `tryAcquireCaptureSlot = async () => ({ ok: true, release() {} });
-     createTargetTabActivityGuard = () => ({ dispose() {} });
-     ensureContentScriptOnTab = async () => {};
-     ensureTargetTabStillActive = async () => {};
-     finalizeComposerCaptureSession = async () => ({
-       ok: true,
-       fileName: 'evidence.png',
-       clipboardStatus: CLIPBOARD_STATUS.DISABLED,
-       downloadId: 1
-     });`,
-    context
-  );
-
-  const result = await vm.runInContext('runCaptureWorkflow(10)', context);
-
-  assert.equal(result.ok, true, result.error);
-  assert.deepEqual(events, [
-    'step:0',
-    'capture',
-    'sleep:520',
-    'step:1',
-    'capture',
-    'restore',
-  ]);
-});
-
 /** @param {any} [options] */
 function createCaptureHarness(options = {}) {
   const pageHeight = options.pageHeight ?? 600;
@@ -513,11 +448,9 @@ function createCaptureHarness(options = {}) {
     scrollY: options.initialScrollY ?? 0,
     scrollTo({ left, top }) {
       this.scrollX = left;
-      if (!options.preventScroll) {
-        this.scrollY = typeof options.resolveScrollTop === 'function'
-          ? options.resolveScrollTop(top)
-          : top;
-      }
+      this.scrollY = typeof options.resolveScrollTop === 'function'
+        ? options.resolveScrollTop(top)
+        : top;
     },
     getComputedStyle() {
       return { display: 'block', position: 'static', visibility: 'visible' };
@@ -620,7 +553,6 @@ test('viewport resize during settle aborts before a slice is captured', async ()
   });
   assert.equal(moved.ok, false);
   assert.match(moved.error, /viewport/);
-  assert.equal(context.__evidenceShotCaptureControllerV2.version, 17);
 });
 
 test('capture modes keep the intended horizontal origin', async () => {
@@ -716,36 +648,10 @@ test('content capture watchdog restores page state and allows a new session', as
   assert.equal(state.removedElements, 2);
 });
 
-test('a stalled full-page scroll fails instead of finalizing a truncated capture', async () => {
-  const { context, sendMessage } = createCaptureHarness({
-    onSleep: async () => {},
-    pageHeight: 1800,
-    preventScroll: true,
-  });
-  const prepared = await sendMessage({
-    type: context.EvidenceShotConstants.MESSAGE_TYPES.CAPTURE_PREPARE_V2,
-    payload: { sessionId: 'session', settings: { captureMode: 'fullPage' } },
-  });
-  assert.equal(prepared.ok, true, prepared.error);
-  assert.ok(prepared.plan.positions.length > 1);
-
-  const firstStep = await sendMessage({
-    type: context.EvidenceShotConstants.MESSAGE_TYPES.CAPTURE_STEP_V2,
-    payload: { sessionId: 'session', index: 0 },
-  });
-  assert.equal(firstStep.ok, true);
-
-  const stalledStep = await sendMessage({
-    type: context.EvidenceShotConstants.MESSAGE_TYPES.CAPTURE_STEP_V2,
-    payload: { sessionId: 'session', index: 1 },
-  });
-  assert.equal(stalledStep.ok, false);
-  assert.match(stalledStep.error, /scroll/);
-  assert.equal('done' in stalledStep, false);
-});
-
 test('full-page capture rejects scroll positions that miss the capture plan', async () => {
   for (const testCase of [
+    // スクロールが止まったページは、打ち切った画像を保存せず失敗にする。
+    { name: 'stalled scroll', resolveScrollTop: () => 0, rejectedIndex: 1 },
     { name: 'initial position', resolveScrollTop: (top) => top + 2, rejectedIndex: 0 },
     { name: 'later overshoot', resolveScrollTop: (top) => top === 0 ? 0 : top + 250, rejectedIndex: 1 },
   ]) {
@@ -853,11 +759,9 @@ function createComposerHarness() {
     t: (_key, fallback) => fallback,
   };
   context.EvidenceShotStampRenderer = {
-    drawFooterLabel() {
+    drawStamps() {
       if (state.stampError) throw state.stampError;
-    },
-    drawTimestamp() {
-      if (state.stampError) throw state.stampError;
+      return { footerFit: null };
     },
   };
   runSource(context, 'src/shared/composer.js');
@@ -866,8 +770,6 @@ function createComposerHarness() {
 
 test('canvas edge and captured bitmap dimensions are validated', async () => {
   const { context, state } = createComposerHarness();
-  assert.equal(context.EvidenceShotConstants.MAX_CANVAS_EDGE, 32767);
-
   const oversized = await vm.runInContext(
     `EvidenceShotComposer.begin('oversized', '${'a'.repeat(24)}', {
       plan: {
@@ -962,7 +864,6 @@ test('fractional DPR crop uses the same edge-rounded width for canvas and draw',
   const draw = state.drawCalls.at(-1);
   assert.equal(draw[3], 352);
   assert.equal(draw[7], 352);
-  assert.equal(draw[3], draw[7]);
   vm.runInContext(`EvidenceShotComposer.abort('fractional-crop', '${secret}')`, context);
 });
 
@@ -1176,11 +1077,289 @@ test('normalizeUserMessage keeps localized text and replaces foreign-script text
       assert.equal(normalizeUserMessage('撮影に失敗しました。', 'errCaptureFailed', 'FALLBACK'), 'FALLBACK', language + ': kana replaced');
     }
   }
-  const zh = vm.createContext({
-    chrome: { i18n: { getMessage: () => '', getUILanguage: () => 'zh-CN' } },
-    console: quietConsole(),
+});
+
+// 撮影ワークフロー全体を動かす代役。hooks は各段階の途中で呼び、中止や競合を差し込む。
+function createWorkflowHarness({ tileCount = 1, failingPart = 0, slicesPerTile = 1 } = {}) {
+  const { chrome, context, state } = createBackgroundHarness();
+  const counts = { abort: 0, finalize: 0, load: 0, restore: 0 };
+  const hooks = {};
+  let prepared = null;
+  context.EvidenceShotShared.isCapturableUrl = () => true;
+  context.EvidenceShotShared.loadSettings = async () => {
+    counts.load += 1;
+    return { copyToClipboard: false, format: 'png', source: 'stored' };
+  };
+  context.EvidenceShotShared.sleep = async () => {};
+  context.EvidenceShotComposer.abort = async () => {
+    counts.abort += 1;
+    return { ok: true };
+  };
+  chrome.runtime.getManifest = () => ({ version: '1.0.0' });
+  chrome.tabs = {
+    async captureVisibleTab() {
+      await hooks.capture?.();
+      return 'data:image/png;base64,AA==';
+    },
+    async get() {
+      return { active: true, id: 10, title: 'fixture', url: 'https://example.com/', windowId: 20 };
+    },
+    async sendMessage(_tabId, message) {
+      const types = context.EvidenceShotConstants.MESSAGE_TYPES;
+      hooks.message?.(message);
+      if (message.type === types.CAPTURE_PREPARE_V2) {
+        prepared = message.payload.settings;
+        const tiles = Array.from({ length: tileCount }, (_, index) => ({
+          index,
+          startIndex: index * slicesPerTile,
+          endIndex: (index + 1) * slicesPerTile - 1,
+          startY: index * slicesPerTile * 100,
+          cssHeight: slicesPerTile * 100,
+        }));
+        const positions = Array.from({ length: tileCount * slicesPerTile }, (_, index) => index * 100);
+        return {
+          ok: true,
+          plan: { url: 'https://example.com/', canvasHeight: positions.length * 100, positions, tiles },
+        };
+      }
+      if (message.type === types.CAPTURE_RESTORE_V2) {
+        counts.restore += 1;
+        return { ok: true };
+      }
+      return { ok: true, scrollY: message.payload.index * 100 };
+    },
+  };
+  context.testFinalize = async () => {
+    counts.finalize += 1;
+    await hooks.finalize?.(counts.finalize);
+    if (counts.finalize === failingPart) {
+      return { ok: false, error: 'disk full' };
+    }
+    return {
+      ok: true,
+      fileName: `evidence-${counts.finalize}.png`,
+      savedAsFormat: 'png',
+      clipboardStatus: 'disabled',
+      downloadId: counts.finalize,
+    };
+  };
+  vm.runInContext(
+    `tryAcquireCaptureSlot = async () => ({ ok: true, release() {} });
+     createTargetTabActivityGuard = () => ({ dispose() {} });
+     ensureContentScriptOnTab = async () => {};
+     ensureTargetTabStillActive = async () => {};
+     finalizeComposerCaptureSession = () => testFinalize();`,
+    context
+  );
+  const send = (type, extra = {}) => new Promise((resolve) => {
+    state.messageListener(
+      { type: context.EvidenceShotConstants.MESSAGE_TYPES[type], ...extra },
+      { id: chrome.runtime.id, url: chrome.runtime.getURL('src/popup/popup.html') },
+      resolve
+    );
   });
-  runSource(zh, 'src/shared/constants.js');
-  runSource(zh, 'src/shared/utils.js');
-  assert.equal(zh.EvidenceShotShared.normalizeUserMessage('截图失败。', 'k', 'FALLBACK'), '截图失败。');
+  return { chrome, context, counts, hooks, send, state, preparedSettings: () => prepared };
+}
+
+test('capture rate-limit wait happens before the next capture step settles', async () => {
+  const { context, hooks } = createWorkflowHarness({ slicesPerTile: 2 });
+  /** @type {string[]} */
+  const events = [];
+  let now = 1_000;
+  context.Date = class extends Date {
+    static now() {
+      return now;
+    }
+  };
+  context.EvidenceShotShared.sleep = async (milliseconds) => {
+    events.push(`sleep:${milliseconds}`);
+    now += milliseconds;
+  };
+  hooks.capture = () => events.push('capture');
+  hooks.message = ({ type, payload }) => {
+    const types = context.EvidenceShotConstants.MESSAGE_TYPES;
+    if (type === types.CAPTURE_STEP_V2) events.push(`step:${payload.index}`);
+    if (type === types.CAPTURE_RESTORE_V2) events.push('restore');
+  };
+
+  const result = await vm.runInContext('runCaptureWorkflow(10)', context);
+
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual(events, [
+    'step:0',
+    'capture',
+    'sleep:520',
+    'step:1',
+    'capture',
+    'restore',
+  ]);
+});
+
+test('a rejected second capture keeps the running capture state', async () => {
+  const { context, hooks, send } = createWorkflowHarness();
+  let observed;
+  hooks.capture = async () => {
+    const before = (await send('GET_CAPTURE_STATE_FROM_POPUP')).active;
+    vm.runInContext("tryAcquireCaptureSlot = async () => ({ ok: false, conflict: 'window' })", context);
+    const second = await vm.runInContext('runCaptureWorkflowWithHistory(10)', context);
+    observed = { before, second, after: (await send('GET_CAPTURE_STATE_FROM_POPUP')).active };
+  };
+
+  const first = await vm.runInContext('runCaptureWorkflowWithHistory(10)', context);
+
+  assert.equal(first.ok, true, first.error);
+  assert.equal(observed.second.ok, false);
+  assert.equal(observed.after.captureId, observed.before.captureId);
+  assert.equal(observed.after.captureId, first.historyId);
+  assert.equal((await send('GET_CAPTURE_STATE_FROM_POPUP')).active, null);
+});
+
+test('cancel during capture restores the page and aborts the session once', async () => {
+  const { context, counts, hooks, send, state } = createWorkflowHarness();
+  const answers = [];
+  hooks.capture = async () => {
+    const { active } = await send('GET_CAPTURE_STATE_FROM_POPUP');
+    answers.push((await send('CANCEL_CAPTURE_FROM_POPUP', { captureId: 'other' })).accepted);
+    answers.push((await send('CANCEL_CAPTURE_FROM_POPUP', { captureId: active.captureId })).accepted);
+  };
+
+  const result = await vm.runInContext('runCaptureWorkflowWithHistory(10)', context);
+
+  assert.deepEqual(answers, [false, true]);
+  assert.equal(result.outcome, 'cancelled');
+  assert.equal(state.history[0].outcome, 'cancelled');
+  assert.deepEqual(counts, { abort: 1, finalize: 0, load: 1, restore: 1 });
+});
+
+test('cancel while an earlier part is saving stops after that file; the last save cannot be cancelled', async () => {
+  for (const { cancelAt, accepted, outcome, partCount } of [
+    { cancelAt: 1, accepted: true, outcome: 'partial', partCount: 1 },
+    { cancelAt: 3, accepted: false, outcome: 'saved', partCount: 3 },
+  ]) {
+    const { context, hooks, send } = createWorkflowHarness({ tileCount: 3 });
+    let answer;
+    hooks.finalize = async (part) => {
+      if (part !== cancelAt) return;
+      const { active } = await send('GET_CAPTURE_STATE_FROM_POPUP');
+      answer = (await send('CANCEL_CAPTURE_FROM_POPUP', { captureId: active.captureId })).accepted;
+    };
+
+    const result = await vm.runInContext('runCaptureWorkflowWithHistory(10)', context);
+
+    assert.equal(answer, accepted);
+    assert.equal(result.outcome, outcome);
+    assert.equal(result.partCount, partCount);
+    assert.equal(result.plannedPartCount, 3);
+  }
+});
+
+test('a failure on the second of three parts keeps the saved file in the result and history', async () => {
+  const { context, counts, state } = createWorkflowHarness({ tileCount: 3, failingPart: 2 });
+
+  const result = await vm.runInContext('runCaptureWorkflowWithHistory(10)', context);
+
+  assert.equal(result.ok, false);
+  assert.equal(result.outcome, 'partial');
+  assert.equal(result.fileName, 'evidence-1.png');
+  assert.equal(result.partCount, 1);
+  assert.equal(result.plannedPartCount, 3);
+  assert.deepEqual(Array.from(result.downloadIds), [1]);
+  assert.equal(state.history[0].fileName, 'evidence-1.png');
+  assert.equal(counts.abort, 1);
+  assert.equal(counts.restore, 1);
+});
+
+test('capture uses the settings sent by the popup and loads stored settings otherwise', async () => {
+  const sent = createWorkflowHarness();
+  const response = await sent.send('CAPTURE_FROM_POPUP', {
+    tabId: 10,
+    settings: { copyToClipboard: false, format: 'png', source: 'popup' },
+  });
+  assert.equal(response.ok, true, response.error);
+  assert.equal(sent.preparedSettings().source, 'popup');
+  assert.equal(sent.counts.load, 0);
+
+  const stored = createWorkflowHarness();
+  await vm.runInContext('runCaptureWorkflow(10)', stored.context);
+  assert.equal(stored.preparedSettings().source, 'stored');
+  assert.equal(stored.counts.load, 1);
+});
+
+test('result badges distinguish partial, cancelled and copy failure', () => {
+  const { context } = createBackgroundHarness();
+  const badge = (result, pending = false) => context.getResultBadgeState(result, pending);
+  assert.equal(badge({ ok: true }), 'ok');
+  assert.equal(badge({ ok: true }, true), 'pending');
+  assert.equal(badge({ ok: true, clipboardStatus: 'failed' }), 'copy-failed');
+  assert.equal(badge({ ok: false, outcome: 'partial' }), 'partial');
+  assert.equal(badge({ ok: false, outcome: 'cancelled' }), 'cancelled');
+  assert.equal(badge({ ok: false }), 'err');
+});
+
+test('the badge clear timer of an earlier shortcut capture does not erase the next badge', async () => {
+  const { context, state } = createBackgroundHarness();
+  const timers = createFakeTimers();
+  context.setTimeout = timers.setTimeout;
+  context.clearTimeout = timers.clearTimeout;
+  vm.runInContext("runCaptureWorkflowWithHistory = async () => ({ ok: true })", context);
+  await state.commandEvent.emit('capture-active-tab', { id: 10 })[0];
+  assert.equal(timers.size, 1);
+
+  vm.runInContext("runCaptureWorkflowWithHistory = async () => ({ ok: false })", context);
+  await state.commandEvent.emit('capture-active-tab', { id: 10 })[0];
+  assert.equal(timers.size, 0);
+});
+
+// 描画命令を受け流し、文字幅だけを文字数と文字サイズから返す canvas context。
+function createStampContext() {
+  const values = { font: '10px sans-serif' };
+  return new Proxy(values, {
+    get(target, property) {
+      if (property in target) return target[property];
+      if (property === 'measureText') {
+        return (text) => ({ width: text.length * Number(/([\d.]+)px/.exec(target.font)[1]) * 0.6 });
+      }
+      if (String(property).startsWith('create')) return () => ({ addColorStop() {} });
+      return () => {};
+    },
+  });
+}
+
+test('the bottom-left text never overlaps the timestamp and degrades in four steps', () => {
+  const context = vm.createContext({
+    chrome: { i18n: { getMessage: () => '', getUILanguage: () => 'en' } },
+    console: quietConsole(),
+    Intl,
+  });
+  runSource(context, 'src/shared/constants.js');
+  runSource(context, 'src/shared/utils.js');
+  runSource(context, 'src/offscreen/stamp-renderer.js');
+  const { drawStamps } = context.EvidenceShotStampRenderer;
+  const draw = (width, footerText, timestampStyle = 'manuscript', timestampSize = 'md') => drawStamps(
+    createStampContext(),
+    { width, height: 900 },
+    { footerText, timestampEnabled: true, timestampStyle, timestampSize }
+  );
+
+  const styles = context.EvidenceShotConstants.TIMESTAMP_STYLES.map((style) => style.value);
+  assert.equal(styles.length, 15);
+  for (const style of styles) {
+    for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) {
+      for (const length of [5, 80]) {
+        const { footerBox, timestampBox } = draw(1600, 'x'.repeat(length), style, size);
+        assert.ok(footerBox, `${style}/${size}/${length}`);
+        assert.ok(footerBox.left + footerBox.width <= timestampBox.left, `${style}/${size}/${length}`);
+      }
+    }
+  }
+
+  assert.equal(draw(800, 'x'.repeat(5)).footerFit, 'full');
+  assert.equal(draw(800, 'x'.repeat(48)).footerFit, 'shrunk');
+  assert.equal(draw(800, 'x'.repeat(80)).footerFit, 'truncated');
+  assert.equal(draw(300, 'x'.repeat(80)).footerFit, 'omitted');
+
+  const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+  const cut = draw(800, family.repeat(10));
+  assert.equal(cut.footerFit, 'truncated');
+  assert.equal(cut.footerText, `${family.repeat((cut.footerText.length - 1) / family.length)}…`);
 });

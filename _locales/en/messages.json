@@ -36,7 +36,7 @@
     "message": "File Format"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG (with tamper-detection data)"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "Filename Prefix"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "e.g. audit-2026 (blank = site name)"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "When blank, `screenshot-{domain}` is used. Date and extension are appended automatically."
+    "message": "e.g. audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "Copy to Clipboard"
@@ -69,7 +66,7 @@
     "message": "Add Timestamp"
   },
   "popupNoteTimestampEnabled": {
-    "message": "Burns a film-style date/time label into the bottom-right corner."
+    "message": "Adds the capture date and time to the bottom-right corner."
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "Include time zone"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "(Timestamp OFF)"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "(Bottom-left fixed text not set)"
-  },
   "popupLabelCaptureMode": {
     "message": "Capture Area"
   },
@@ -157,58 +151,50 @@
       }
     }
   },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "Saved. Clipboard copy was skipped because the image was split into parts: $FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
   "optionTimestampStyleManuscript": {
-    "message": "Evidence: Official Document"
+    "message": "Official Document"
   },
   "optionTimestampStyleSeal": {
-    "message": "Evidence: Vermillion Seal"
+    "message": "Vermillion Seal"
   },
   "optionTimestampStyleLedger": {
-    "message": "Evidence: Accounting Ledger"
+    "message": "Accounting Ledger"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "Evidence: Blueprint"
+    "message": "Blueprint"
   },
   "optionTimestampStyleTerminal": {
-    "message": "Evidence: Terminal CLI"
+    "message": "Terminal CLI"
   },
   "optionTimestampStyleReceipt": {
-    "message": "Evidence: Thermal Receipt"
+    "message": "Thermal Receipt"
   },
   "optionTimestampStyleKraft": {
-    "message": "Evidence: Kraft Paper Tag"
+    "message": "Kraft Paper Tag"
   },
   "optionTimestampStyleCarbon": {
-    "message": "Evidence: Carbon Copy"
+    "message": "Carbon Copy"
   },
   "optionTimestampStyleStencil": {
-    "message": "Evidence: Stencil"
+    "message": "Stencil"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "Evidence: Wax Seal"
+    "message": "Wax Seal"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "Evidence: Microfiche"
+    "message": "Microfiche"
   },
   "optionTimestampStylePostit": {
-    "message": "Personal: Sticky Note"
+    "message": "Sticky Note"
   },
   "optionTimestampStyleChalk": {
-    "message": "Personal: Blackboard Chalk"
+    "message": "Blackboard Chalk"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "Personal: Typewriter"
+    "message": "Typewriter"
   },
   "optionTimestampStyleNeon": {
-    "message": "Personal: Neon Sign"
+    "message": "Neon Sign"
   },
   "optionTimestampSizeXs": {
     "message": "Extra Small"
@@ -229,7 +215,7 @@
     "message": "Visible area only (1 screen)"
   },
   "optionCaptureModeFullPage": {
-    "message": "Full page (with layout)"
+    "message": "Full page"
   },
   "optionCaptureModeMainColumn": {
     "message": "Main content only"
@@ -253,7 +239,7 @@
     "message": "Failed to adjust scroll position."
   },
   "errCaptureScrollStalled": {
-    "message": "Capture stopped because the page could not scroll to the planned capture position."
+    "message": "Capture stopped because the page would not scroll any further. You can capture the visible area only instead."
   },
   "errCaptureSliceTransferFailed": {
     "message": "Failed to transfer captured slice data."
@@ -274,7 +260,7 @@
     "message": "Failed to start download."
   },
   "errOffscreenNotReady": {
-    "message": "Failed to prepare save processing. Offscreen startup did not complete."
+    "message": "Could not get ready to save. Restart the browser and try again."
   },
   "errCaptureTabSwitched": {
     "message": "Capture stopped because you switched tabs. Keep the target tab active and try again."
@@ -283,58 +269,58 @@
     "message": "Capture stopped because the page navigated. Keep the same page open and try again."
   },
   "errDownloadIdMissing": {
-    "message": "Could not obtain a download ID."
+    "message": "The browser did not start saving the file. Check your download settings and try again."
   },
   "errDownloadInterrupted": {
     "message": "The download was interrupted before it completed."
   },
   "errCaptureSessionIdMissing": {
-    "message": "Capture session ID is missing."
+    "message": "The capture was lost partway. Please capture again."
   },
   "errCaptureSessionMismatch": {
-    "message": "Capture session mismatch."
+    "message": "The capture was mixed up with another one. Please capture again."
   },
   "errCaptureStepInvalid": {
-    "message": "Invalid capture position."
+    "message": "The page changed while it was being captured. Please capture again."
   },
   "errCaptureCanvasTooLarge": {
-    "message": "The capture canvas is larger than expected. Please update to the latest version and try again."
+    "message": "The page is too large to save as one image. Make the window smaller or capture the visible area only."
   },
   "errViewportTooTall": {
-    "message": "The viewport is too tall to capture. Please shrink the window and try again."
+    "message": "The window is too tall to capture. Please make it smaller and try again."
   },
   "errInvalidCaller": {
-    "message": "Invalid caller."
+    "message": "The request was rejected. Reload the page and try again."
   },
   "errCallerNotAllowed": {
-    "message": "This caller is not allowed to execute this action."
+    "message": "The request was rejected. Reload the page and try again."
   },
   "errInvalidCallerUrl": {
-    "message": "Invalid caller URL."
+    "message": "The request was rejected. Reload the page and try again."
   },
   "errChannelTokenMissing": {
-    "message": "Channel token is missing."
+    "message": "The connection to the page was lost. Reload the page and try again."
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "Capture session authentication is invalid."
+    "message": "The capture could not be verified. Please capture again."
   },
   "errCaptureMetaMissing": {
-    "message": "Capture metadata was not received."
+    "message": "Information about the page could not be read. Reload the page and try again."
   },
   "errImageSaveFailed": {
     "message": "Failed to save image."
   },
   "errCaptureSessionNotFound": {
-    "message": "Capture session not found."
+    "message": "The capture was lost partway. Please capture again."
   },
   "errCaptureSessionAuthFailed": {
-    "message": "Capture session authentication failed."
+    "message": "The capture could not be verified. Please capture again."
   },
   "errCaptureDataInvalid": {
-    "message": "Captured data is invalid."
+    "message": "The captured image could not be read. Please capture again."
   },
   "errCaptureMetaLoadFailed": {
-    "message": "Failed to load capture metadata."
+    "message": "Information about the page could not be read. Reload the page and try again."
   },
   "errImageConvertFailed": {
     "message": "Image conversion failed."
@@ -356,6 +342,201 @@
   },
   "errCaptureSliceTooLarge": {
     "message": "Capture data is too large. Please shrink the window and try again."
+  },
+  "popupEvidenceNotePng": {
+    "message": "PNG embeds the page URL (without query or hash), title, time, extension version and an image hash to detect tampering. This is not a digital signature."
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG and WEBP carry no tamper-detection data. Choose PNG if you need it."
+  },
+  "popupSummaryDateOn": {
+    "message": "Timestamp on"
+  },
+  "popupSummaryDateOff": {
+    "message": "No timestamp"
+  },
+  "popupSummaryCopyOn": {
+    "message": "Copy on"
+  },
+  "popupSummaryCopyOff": {
+    "message": "No copy"
+  },
+  "popupCancelButton": {
+    "message": "Cancel"
+  },
+  "popupStagePreparing": {
+    "message": "Preparing the capture"
+  },
+  "popupStageCapturing": {
+    "message": "Capturing"
+  },
+  "popupStageSaving": {
+    "message": "Saving"
+  },
+  "popupStageRestoring": {
+    "message": "Restoring the page"
+  },
+  "popupStageCancelling": {
+    "message": "Cancelling…"
+  },
+  "popupProgressScreens": {
+    "message": "Screens $DONE$ of $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "File $INDEX$ of $COUNT$",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "Keep this tab in view and do not close it."
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "Closing this popup cancels the clipboard copy."
+  },
+  "popupResultUnknown": {
+    "message": "Could not confirm the result of the capture."
+  },
+  "popupStatusCancelled": {
+    "message": "Capture was cancelled."
+  },
+  "popupStatusPartial": {
+    "message": "Stopped after saving $SAVED$ of $PLANNED$ files: $REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "Saved as $COUNT$ files: $FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "Clipboard copy was skipped for split images."
+  },
+  "popupShowInFolder": {
+    "message": "Show in folder"
+  },
+  "popupFileNotFound": {
+    "message": "The file could not be found."
+  },
+  "popupLastCapture": {
+    "message": "Last capture"
+  },
+  "popupLastSaved": {
+    "message": "Saved"
+  },
+  "popupLastSavedCopied": {
+    "message": "Saved and copied"
+  },
+  "popupLastCopyFailed": {
+    "message": "Saved, but not copied"
+  },
+  "popupLastCopyPending": {
+    "message": "Saved; the copy did not finish"
+  },
+  "popupLastPartial": {
+    "message": "Saved $SAVED$ of $PLANNED$ files",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "Cancelled"
+  },
+  "popupLastFailed": {
+    "message": "Failed"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "Could not load your settings. Default values are shown."
+  },
+  "errSettingsLoadFailed": {
+    "message": "Could not load your settings. Open EvidenceShot and try again."
+  },
+  "popupReloadButton": {
+    "message": "Reload settings"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "Could not save your settings. This capture uses what is shown on screen."
+  },
+  "popupCaptureViewportOnly": {
+    "message": "Capture the visible area only"
+  },
+  "popupShortcutChangeButton": {
+    "message": "Change shortcut"
+  },
+  "popupFileNameExample": {
+    "message": "Example: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "Characters or names that cannot be used in a filename are adjusted."
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "Turn on the timestamp or enter bottom-left text to choose these."
+  },
+  "popupFooterShrunk": {
+    "message": "The bottom-left text is long, so it is drawn smaller."
+  },
+  "popupFooterTruncated": {
+    "message": "The bottom-left text is too long and its end is replaced with \"…\"."
+  },
+  "popupFooterOmitted": {
+    "message": "There is no room beside the timestamp, so the bottom-left text is not drawn."
+  },
+  "popupFooterMainColumnNote": {
+    "message": "\"Main content only\" makes a narrower image, so the text may be cut further."
+  },
+  "popupResultFooterTruncated": {
+    "message": "The bottom-left text was cut short."
+  },
+  "popupResultFooterOmitted": {
+    "message": "The bottom-left text was not drawn because there was no room."
+  },
+  "optionGroupEvidence": {
+    "message": "Evidence"
+  },
+  "optionGroupPersonal": {
+    "message": "Personal"
+  },
+  "popupShowSamplesButton": {
+    "message": "Compare design samples"
   },
   "languageAuto": {
     "message": "Auto (browser)"

@@ -25,11 +25,10 @@
             </g>
           </svg>
           <div class="brand-text">
-            <span class="brand-name">EvidenceShot</span>
+            <h1 class="brand-name">EvidenceShot</h1>
             <span class="brand-tagline" data-i18n="popupHeaderTagline">Evidence-grade screenshots</span>
           </div>
         </div>
-        <select id="uiLanguage" class="language-select" data-i18n-attr="aria-label:languageSelectLabel;title:languageSelectTitle"></select>
       </header>
 
       <section class="panel">
@@ -42,10 +41,29 @@
           <select id="capture-mode"></select>
         </label>
 
-        <button class="primary capture" id="capture-now" type="button" data-i18n="popupCaptureNowButton">Capture This Tab</button>
-        <p class="status" id="status-text"></p>
+        <button class="primary capture" id="capture-now" type="button" aria-describedby="capture-summary capture-blocked" data-i18n="popupCaptureNowButton">Capture This Tab</button>
+        <p class="note" id="capture-summary"></p>
+        <p class="note warning" id="capture-blocked" hidden></p>
+
+        <div class="status-area">
+          <p class="status" id="status-text" role="status"></p>
+          <p class="status" id="status-alert" role="alert" data-tone="error"></p>
+          <p class="note" id="progress-detail" hidden></p>
+          <p class="note warning" id="save-error" role="alert"></p>
+          <button class="secondary" id="show-folder" type="button" hidden data-i18n="popupShowInFolder">Show in folder</button>
+          <button class="secondary" id="capture-viewport" type="button" hidden data-i18n="popupCaptureViewportOnly">Capture the visible area only</button>
+          <button class="secondary" id="reload-settings" type="button" hidden data-i18n="popupReloadButton">Reload settings</button>
+        </div>
+
+        <div class="last-capture" id="last-capture" hidden>
+          <h3 data-i18n="popupLastCapture">Last capture</h3>
+          <p id="last-capture-text"></p>
+          <p class="note" id="last-capture-reason" hidden></p>
+          <button class="secondary" id="last-show-folder" type="button" hidden data-i18n="popupShowInFolder">Show in folder</button>
+        </div>
+
         <p class="note" id="shortcut-note" data-i18n="popupNoteShortcutChecking">Checking shortcut assignment.</p>
-        <button class="secondary" id="shortcut-setup" type="button" hidden data-i18n="popupShortcutSetupButton">Set up shortcut</button>
+        <button class="secondary" id="shortcut-setup" type="button" hidden></button>
       </section>
 
       <section class="panel">
@@ -55,8 +73,9 @@
 
         <label class="field">
           <span data-i18n="popupLabelFormat">File Format</span>
-          <select id="format"></select>
+          <select id="format" aria-describedby="evidence-note"></select>
         </label>
+        <p class="note field-note" id="evidence-note"></p>
 
         <label class="field">
           <span data-i18n="popupLabelFileNamePrefix">Filename Prefix</span>
@@ -64,18 +83,20 @@
             id="file-name-prefix"
             type="text"
             maxlength="60"
+            aria-describedby="file-name-example file-name-adjusted"
             data-i18n-attr="placeholder:popupPlaceholderFileNamePrefix"
-            placeholder="e.g. audit-2026 (blank = site name)"
+            placeholder="e.g. audit-2026"
           />
         </label>
-        <p class="note" data-i18n="popupNoteFileNamePrefix">When blank, `screenshot-{domain}` is used. Date and extension are appended automatically.</p>
+        <p class="note field-note" id="file-name-example"></p>
+        <p class="note warning" id="file-name-adjusted" hidden data-i18n="popupFileNameAdjusted">Characters or names that cannot be used in a filename are adjusted.</p>
 
         <label class="toggle">
           <span>
-            <strong data-i18n="popupLabelCopyToClipboard">Copy to Clipboard</strong>
-            <small data-i18n="popupNoteCopyToClipboard">After capture, also places the image on the clipboard as PNG so you can paste into Excel.</small>
+            <strong id="copy-label" data-i18n="popupLabelCopyToClipboard">Copy to Clipboard</strong>
+            <small id="copy-note" data-i18n="popupNoteCopyToClipboard">After capture, also places the image on the clipboard as PNG so you can paste into Excel.</small>
           </span>
-          <input id="copy-to-clipboard" type="checkbox" />
+          <input id="copy-to-clipboard" type="checkbox" role="switch" aria-labelledby="copy-label" aria-describedby="copy-note" />
         </label>
 
         <p class="note" data-i18n="popupNoteDownloadLocation">Files are saved to the browser's default download folder.</p>
@@ -88,31 +109,34 @@
 
         <label class="toggle">
           <span>
-            <strong data-i18n="popupLabelTimestampEnabled">Add Timestamp</strong>
-            <small data-i18n="popupNoteTimestampEnabled">Burns a film-style date/time label into the bottom-right corner.</small>
+            <strong id="timestamp-label" data-i18n="popupLabelTimestampEnabled">Add Timestamp</strong>
+            <small id="timestamp-note" data-i18n="popupNoteTimestampEnabled">Adds the capture date and time to the bottom-right corner.</small>
           </span>
-          <input id="timestamp-enabled" type="checkbox" />
+          <input id="timestamp-enabled" type="checkbox" role="switch" aria-labelledby="timestamp-label" aria-describedby="timestamp-note" />
         </label>
 
         <label class="toggle">
           <span>
-            <strong data-i18n="popupLabelTimestampIncludeTimezone">Include time zone</strong>
-            <small data-i18n="popupNoteTimestampIncludeTimezone">Append the time zone (e.g. +09:00) to the timestamp text (only when "Add Timestamp" is on).</small>
+            <strong id="timezone-label" data-i18n="popupLabelTimestampIncludeTimezone">Include time zone</strong>
+            <small id="timezone-note" data-i18n="popupNoteTimestampIncludeTimezone">Append the time zone (e.g. +09:00) to the timestamp text (only when "Add Timestamp" is on).</small>
           </span>
-          <input id="timestamp-include-timezone" type="checkbox" />
+          <input id="timestamp-include-timezone" type="checkbox" role="switch" aria-labelledby="timezone-label" aria-describedby="timezone-note" />
         </label>
 
         <div class="field-pair">
           <label class="field">
             <span data-i18n="popupLabelTimestampStyle">Timestamp Style</span>
-            <select id="timestamp-style"></select>
+            <select id="timestamp-style" aria-describedby="decorations-hint"></select>
           </label>
           <label class="field">
             <span data-i18n="popupLabelTimestampSize">Text Size</span>
-            <select id="timestamp-size"></select>
+            <select id="timestamp-size" aria-describedby="decorations-hint"></select>
           </label>
         </div>
-        <canvas id="timestamp-sample-canvas" class="style-sample-canvas" width="720" height="180" aria-label="Timestamp design sample" data-i18n-attr="aria-label:popupAriaTimestampSample"></canvas>
+        <p class="note field-note" id="decorations-hint" hidden data-i18n="popupDecorationsDisabledHint">Turn on the timestamp or enter bottom-left text to choose these.</p>
+        <button class="secondary" id="samples-toggle" type="button" aria-expanded="false" aria-controls="style-samples" data-i18n="popupShowSamplesButton">Compare design samples</button>
+        <div class="style-samples" id="style-samples" hidden></div>
+        <canvas id="timestamp-sample-canvas" class="style-sample-canvas" width="720" height="180" role="img"></canvas>
 
         <label class="field">
           <span data-i18n="popupLabelFooterText">Fixed Bottom-Left Text</span>
@@ -120,14 +144,21 @@
             id="footer-text"
             type="text"
             maxlength="80"
+            aria-describedby="footer-warning"
             data-i18n-attr="placeholder:popupPlaceholderFooterText"
             placeholder="e.g. © Example Inc. / Confidential"
           />
         </label>
-        <canvas id="footer-sample-canvas" class="style-sample-canvas" width="720" height="180" aria-label="Bottom-left fixed text sample" data-i18n-attr="aria-label:popupAriaFooterSample"></canvas>
+        <p class="note warning" id="footer-warning" role="status"></p>
+        <canvas id="footer-sample-canvas" class="style-sample-canvas" width="720" height="180" role="img" hidden></canvas>
         <p class="note" data-i18n="popupNoteFooterLinked">Bottom-left text follows the timestamp style and text size.</p>
 
       </section>
+
+      <label class="language-row">
+        <span data-i18n="languageSelectLabel">Language</span>
+        <select id="uiLanguage" class="language-select" data-i18n-attr="title:languageSelectTitle"></select>
+      </label>
 
       <div class="support-footer">
         <kagayoi-support-footer product-id="evidence-shot" amo-slug="evidenceshot"></kagayoi-support-footer>

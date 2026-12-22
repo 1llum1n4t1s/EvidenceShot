@@ -24,6 +24,8 @@
   --surface-soft: #f6f7f9;
   --surface-hover: #eef1f5;
   --border: #d5dae2;
+  /* 入力欄・ボタンの枠は、面に対して 3:1 以上にする。 */
+  --control-border: #7a8696;
   --ink: #28313e;
   --ink-soft: #556171;
   --ink-mute: #626e7d;
@@ -50,6 +52,7 @@
     --surface-soft: #292f38;
     --surface-hover: #323a45;
     --border: #46505e;
+    --control-border: #7f8c9f;
     --ink: #e4e8ef;
     --ink-soft: #bec6d2;
     --ink-mute: #a8b2c0;
@@ -94,26 +97,26 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
 }
 
 .brand { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-/* 表示言語の切替。ヘッダー右に置き、ブランド部分が縮んでも選択欄は潰さない。 */
+.brand-mark { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.6; min-width: 0; }
+.brand-name { font-size: 15px; font-weight: 600; }
+.brand-tagline { font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
+
+/* 表示言語の切替。撮影操作より Tab 順を後にするため、下部に置く。 */
+.language-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 12px; color: var(--ink-soft); }
 .language-select {
-  flex: 0 1 auto;
-  max-width: 45%;
+  max-width: 60%;
   min-height: 32px;
   padding: 0 8px;
   font: inherit;
   font-size: 12px;
   color: var(--ink);
   background-color: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .language-select:hover { border-color: var(--accent); }
-.language-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.brand-mark { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent); }
-.brand-text { display: flex; flex-direction: column; line-height: 1.6; min-width: 0; }
-.brand-name { font-size: 15px; font-weight: 600; }
-.brand-tagline { font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
 
 .panel {
   padding: 16px;
@@ -135,7 +138,7 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
   font: inherit;
   color: var(--ink);
   background-color: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   transition: border-color 120ms ease;
 }
@@ -158,17 +161,23 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
 .field input[type="text"]:hover:not(:disabled) { border-color: var(--accent); }
 .field select:disabled,
 .field input[type="text"]:disabled { opacity: 0.55; cursor: not-allowed; background-color: var(--surface-soft); }
+/* 欄の直下に置く補足。欄側の下余白を詰めて、次の欄との間を保つ。 */
+.field-note { margin: -4px 0 12px; overflow-wrap: anywhere; }
+.field-note[hidden] { display: none; }
 
 /* キーボード操作時の位置は、影ではなく明確な輪郭で示す。 */
 .field select:focus-visible,
 .field input[type="text"]:focus-visible,
+.language-select:focus-visible,
 .toggle input:focus-visible,
 .primary.capture:focus-visible,
+.style-sample:focus-visible,
 .secondary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr); gap: 12px; margin-bottom: 12px; }
+/* 長い言語のデザイン名が切れないように、縦に並べる。 */
+.field-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
 .field-pair .field { margin-bottom: 0; }
 
 .toggle {
@@ -231,9 +240,12 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
   cursor: pointer;
   transition: background-color 120ms ease;
 }
-.primary.capture:hover:not(:disabled),
-.primary.capture:active:not(:disabled) { background: var(--accent-hover); }
-.primary.capture:disabled { cursor: not-allowed; opacity: 0.55; }
+.primary.capture:hover:not([aria-disabled="true"]),
+.primary.capture:active:not([aria-disabled="true"]) { background: var(--accent-hover); }
+.primary.capture[data-mode="cancel"] { color: var(--error); background: var(--surface); border-color: var(--error); }
+.primary.capture[data-mode="cancel"]:hover:not([aria-disabled="true"]),
+.primary.capture[data-mode="cancel"]:active:not([aria-disabled="true"]) { background: var(--surface-hover); }
+.primary.capture[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; }
 .secondary {
   width: 100%;
   min-height: 40px;
@@ -244,33 +256,61 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
   font-weight: 600;
   color: var(--ink);
   background: var(--surface-soft);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
-.secondary:hover:not(:disabled) { background: var(--surface-hover); }
-.secondary:disabled { cursor: not-allowed; opacity: 0.55; }
+.secondary:hover { background: var(--surface-hover); }
 .secondary[hidden] { display: none; }
 
 .note { font-size: 12px; line-height: 1.6; color: var(--ink-mute); margin-top: 8px; }
+.note.warning { color: var(--warn); font-weight: 600; }
+.note[hidden] { display: none; }
+/* 空の live region は読み上げ対象に残すため、display:none にせず余白だけをなくす。 */
+.note:empty { margin: 0; }
+
+/* 結果が出ても下の内容が大きくずれないように、場所を確保する。 */
+.status-area { min-height: 56px; margin-top: 8px; }
 .status {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
-  margin-top: 12px;
   padding: 8px 12px;
   background: var(--surface-soft);
-  border-left: 2px solid currentColor;
-  border-radius: 2px;
-  min-height: 36px;
-  display: flex;
-  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
 }
-.status:empty { display: none; }
+.status:empty { padding: 0; border: 0; }
 .status[data-tone="success"] { color: var(--ok); }
 .status[data-tone="error"] { color: var(--error); }
 .status[data-tone="warning"] { color: var(--warn); }
+
+.last-capture { margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; }
+.last-capture[hidden] { display: none; }
+.last-capture h3 { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.last-capture p { overflow-wrap: anywhere; }
+
+.style-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.style-samples[hidden] { display: none; }
+.style-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.style-sample canvas { width: 100%; height: auto; }
+.style-sample:hover:not([aria-disabled="true"]) { background: var(--surface-hover); }
+.style-sample[aria-pressed="true"] { border: 3px solid var(--accent); padding: 4px; font-weight: 700; }
+.style-sample[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 
 /* 描画内容には触れず、プレビューの外周と前後の余白だけを整える。 */
 .style-sample-canvas {
@@ -282,6 +322,19 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
+}
+.style-sample-canvas[hidden] { display: none; }
+
+/* 強制カラーでは背景色が失われるので、枠と系統色でオン/オフを示す。 */
+@media (forced-colors: active) {
+  .toggle input[type="checkbox"] { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .toggle input[type="checkbox"]::after { top: 2px; left: 2px; background: CanvasText; }
+  .toggle input[type="checkbox"]:checked { border-color: Highlight; background: Highlight; }
+  .toggle input[type="checkbox"]:checked::after { background: HighlightText; }
+  .toggle input[type="checkbox"]:disabled { border-color: GrayText; }
+  .toggle input[type="checkbox"]:disabled::after { background: GrayText; }
+  .primary.capture[aria-disabled="true"],
+  .style-sample[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,4 +349,7 @@ kagayoi-support-footer {
   --kgs-surface-hover: var(--surface-hover);
   --kgs-border: var(--border);
   --kgs-accent: var(--accent);
+  /* 部品の既定は半透明の輪郭と、アクセント色に白文字。ダークでも読める不透明色を渡す。 */
+  --ks-focus-ring: var(--accent);
+  --ks-submit-surface: #45658b;
 }

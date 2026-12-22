@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const sizes = [16, 48, 128];
-const svgPath = path.join(__dirname, '../icons/icon.svg');
+const svgPath = path.join(__dirname, '../webstore/icon.svg');
 const iconsDir = path.join(__dirname, '../icons');
 
 async function generateIcons() {

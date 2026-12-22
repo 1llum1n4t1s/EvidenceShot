@@ -16,26 +16,83 @@
   // Public API
   // -------------------------------------------------------------------------
 
-  function drawTimestamp(context, canvas, style, size = 'md', includeTimezone = true) {
-    const text = buildTimestampText(resolveTimestampTextStyle(style), new Date(), includeTimezone);
-    drawStampOverlay(context, canvas, text, style, size, 'right');
-  }
-
-  function drawFooterLabel(context, canvas, footerText, style, size = 'md') {
-    const safeText = String(footerText).trim().slice(0, 80);
-    drawStampOverlay(context, canvas, safeText, style, size, 'left');
-  }
-
-  function drawStampOverlay(context, canvas, text, style, size, position) {
-    if (!text) return;
-    const scale = getTimestampSizeScale(size);
-    const baseFontSize = Math.max(18, Math.round(canvas.width * 0.017 * scale));
+  // 右下の日時と左下固定テキストをまとめて描く。撮影 (composer) と popup のプレビューが共用する。
+  // 日時は大きさも位置も変えず、左下は日時と重ならない幅に収める。
+  // footerFit: full / shrunk (0.7 倍まで縮小) / truncated (末尾を…) / omitted (描けない) / null (左下なし)。
+  function drawStamps(context, canvas, options = {}, { parts = ['timestamp', 'footer'] } = {}) {
+    const style = STAMP_STYLES[options.timestampStyle] ? options.timestampStyle : 'manuscript';
+    const scale = getTimestampSizeScale(options.timestampSize);
+    const baseSize = Math.max(18, Math.round(canvas.width * 0.017 * scale));
     const margin = Math.max(20, Math.round(canvas.width * 0.02 * Math.min(scale, 1.26)));
-    const renderer = STAMP_STYLES[style] || STAMP_STYLES.manuscript;
+    const result = { footerFit: null, footerText: '', footerBox: null, timestampBox: null };
+
+    // 日時を描かない呼び出し (左下だけのプレビュー) でも、左下の幅の計算には日時の箱が要る。
+    let timestampText = '';
+    let timestampMetrics = null;
+    if (options.timestampEnabled) {
+      timestampText = buildTimestampText(
+        resolveTimestampTextStyle(style),
+        new Date(),
+        options.timestampIncludeTimezone !== false
+      );
+      context.save();
+      timestampMetrics = measureStamp(context, style, timestampText, baseSize);
+      context.restore();
+    }
+
+    if (timestampMetrics && parts.includes('timestamp')) {
+      drawStamp(context, canvas, style, timestampText, timestampMetrics, margin, 'right');
+      result.timestampBox = toBox(canvas, margin, timestampMetrics, 'right');
+    }
+
+    const footerText = String(options.footerText || '').trim().slice(0, 80);
+    if (footerText && parts.includes('footer')) {
+      const reserved = timestampMetrics ? timestampMetrics.w + margin : 0;
+      context.save();
+      const fitted = fitFooter(context, style, footerText, baseSize, canvas.width - margin * 2 - reserved);
+      context.restore();
+      result.footerFit = fitted.fit;
+      if (fitted.metrics) {
+        drawStamp(context, canvas, style, fitted.text, fitted.metrics, margin, 'left');
+        result.footerText = fitted.text;
+        result.footerBox = toBox(canvas, margin, fitted.metrics, 'left');
+      }
+    }
+
+    return result;
+  }
+
+  function drawStamp(context, canvas, style, text, metrics, margin, position) {
     context.save();
     context.textBaseline = 'middle';
-    renderer(context, canvas, text, baseFontSize, margin, position);
+    STAMP_STYLES[style](context, canvas, text, metrics, margin, position);
     context.restore();
+  }
+
+  function toBox(canvas, margin, { w, h }, position) {
+    return { ...placeBox(canvas, margin, w, h, position), width: w, height: h };
+  }
+
+  function fitFooter(context, style, text, baseSize, available) {
+    for (const [index, ratio] of [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7].entries()) {
+      const metrics = measureStamp(context, style, text, baseSize * ratio);
+      if (metrics.w <= available) {
+        return { fit: index === 0 ? 'full' : 'shrunk', text, metrics };
+      }
+    }
+    // 絵文字や結合文字を途中で切らないように、書記素単位で末尾を落とす。
+    const graphemes = Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text),
+      ({ segment }) => segment
+    );
+    for (let count = graphemes.length - 1; count >= 0; count -= 1) {
+      const candidate = `${graphemes.slice(0, count).join('').trimEnd()}…`;
+      const metrics = measureStamp(context, style, candidate, baseSize * 0.7);
+      if (metrics.w <= available) {
+        return { fit: 'truncated', text: candidate, metrics };
+      }
+    }
+    return { fit: 'omitted', text: '', metrics: null };
   }
 
   // -------------------------------------------------------------------------
@@ -65,7 +122,8 @@
     const tz = includeTimezone ? ` ${stamp.timezone}` : '';
     switch (format) {
       case 'film':
-        return `${stamp.shortYear} ${stamp.month} ${stamp.day}  ${stamp.hours}:${stamp.minutes}:${stamp.seconds}${tz}`;
+        // 証跡の年月日を読み違えないよう、4 桁年と区切り記号を使う。
+        return `${stamp.year}-${stamp.month}-${stamp.day}  ${stamp.hours}:${stamp.minutes}:${stamp.seconds}${tz}`;
       case 'minimal':
         return `${stamp.year}.${stamp.month}.${stamp.day}  ${stamp.hours}:${stamp.minutes}:${stamp.seconds}${tz}`;
       case 'japanese':
@@ -89,14 +147,37 @@
   // Layout helpers
   // -------------------------------------------------------------------------
 
+  // スタイルごとの [太さ, 基準サイズに対する倍率, 左右余白, 上下余白]。余白は文字サイズ比。
+  const STAMP_METRICS = {
+    manuscript: [700, 1, 0.98, 0.61],
+    seal: [700, 0.95, 0.82, 0.61],
+    ledger: [700, 0.92, 0.86, 0.58],
+    blueprint: [700, 0.95, 0.94, 0.59],
+    terminal: [700, 0.92, 0.74, 0.61],
+    receipt: [700, 0.88, 0.94, 0.66],
+    kraft: [700, 0.92, 0.98, 0.55],
+    carbon: [400, 0.95, 0.82, 0.58],
+    stencil: [700, 0.92, 0.94, 0.64],
+    'wax-seal': [700, 0.85, 0.86, 0.66],
+    microfiche: [700, 0.92, 0.94, 0.66],
+    postit: [700, 0.95, 0.86, 0.7],
+    chalk: [700, 0.95, 0.9, 0.66],
+    typewriter: [700, 0.92, 0.86, 0.61],
+    neon: [700, 1, 0.98, 0.7],
+  };
+
   // 描画前に context.font をセットしてテキスト幅を測り、文字サイズに比例した
   // padding を加えたボックスサイズを返す。fontSize は実 px 値。
-  function measureBox(context, font, text, padX, padY) {
+  function measureStamp(context, style, text, baseSize) {
+    const [weight, factor, padX, padY] = STAMP_METRICS[style];
+    const fontSize = baseSize * factor;
+    const font = fontDecl(weight, fontSize);
+    // terminal はプロンプトとブロックカーソル分も含めて測る。
     context.font = font;
-    const metrics = context.measureText(text);
-    const fontSize = extractFontSize(font);
+    const measured = context.measureText(style === 'terminal' ? `$ ${text}  ▮` : text);
     return {
-      w: metrics.width + fontSize * padX * 2,
+      font,
+      w: measured.width + fontSize * padX * 2,
       h: fontSize * (padY * 2 + 1),
       fontSize,
     };
@@ -106,11 +187,6 @@
     const left = position === 'left' ? margin : canvas.width - w - margin;
     const top = canvas.height - h - margin;
     return { left, top };
-  }
-
-  function extractFontSize(font) {
-    const match = /(\d+(?:\.\d+)?)px/.exec(font);
-    return match ? Number(match[1]) : 24;
   }
 
   function roundRect(context, x, y, w, h, r) {
@@ -124,9 +200,8 @@
   // -------------------------------------------------------------------------
 
   // 01 manuscript: 公文書 — 二重枠 + 朱の左罫 + 角の認印
-  function drawManuscript(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.98, 0.61);
+  function drawManuscript(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#fbfaf6';
@@ -165,9 +240,8 @@
   }
 
   // 02 seal: 朱印 (角印) — 二重角枠 + 擦れ
-  function drawSeal(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.95);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.82, 0.61);
+  function drawSeal(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     // 和紙風背景 (印影を浮き立たせる)
@@ -199,9 +273,8 @@
   }
 
   // 03 ledger: 会計台帳 — アイボリー紙 + 深緑罫
-  function drawLedger(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.92);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.86, 0.58);
+  function drawLedger(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
     const accent = '#0d5440';
 
@@ -244,9 +317,8 @@
   }
 
   // 04 blueprint: 青焼き図面 — 紺地 + L字コーナーマーク + 細格子
-  function drawBlueprint(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.95);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.94, 0.59);
+  function drawBlueprint(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#0d2840';
@@ -292,11 +364,9 @@
   }
 
   // 05 terminal: CLI — 黒地 + 緑文字 + $ プロンプト + ブロックカーソル
-  function drawTerminal(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.92);
+  function drawTerminal(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const promptText = `$ ${text}`;
-    // ブロックカーソル幅を含めた仮想の長文でボックスを測り、余裕を確保
-    const { w, h, fontSize } = measureBox(context, font, `${promptText}  ▮`, 0.74, 0.61);
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#0c0c0d';
@@ -320,10 +390,9 @@
   }
 
   // 06 receipt: 感熱レシート — 灰色紙 + 上下ジザギ + ハサミマーク
-  function drawReceipt(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.88);
+  function drawReceipt(context, canvas, text, metrics, margin, position) {
     const zig = 6;
-    const { w, h, fontSize } = measureBox(context, font, text, 0.94, 0.66);
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#e8e3d8';
@@ -361,9 +430,8 @@
   }
 
   // 07 kraft: クラフト紙タグ — 茶背景 + 紐穴 + 縦罫
-  function drawKraft(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.92);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.98, 0.55);
+  function drawKraft(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     const grad = context.createLinearGradient(left, top, left, top + h);
@@ -399,9 +467,8 @@
   }
 
   // 08 carbon: カーボン複写 — ベージュ紙 + 紫黒文字の複写ズレ
-  function drawCarbon(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(400, baseSize * 0.95);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.82, 0.58);
+  function drawCarbon(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#e8dfc8';
@@ -426,9 +493,8 @@
   }
 
   // 09 stencil: ステンシル — 黒地 + 上下に黄ハザード斜めストライプ
-  function drawStencil(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.92);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.94, 0.64);
+  function drawStencil(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#101010';
@@ -465,9 +531,8 @@
   }
 
   // 10 wax-seal: 蝋封 — 深紅丸 + 金枠 + 鋸歯
-  function drawWaxSeal(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.85);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.86, 0.66);
+  function drawWaxSeal(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
     const cx = left + w / 2;
     const cy = top + h / 2;
@@ -524,9 +589,8 @@
   }
 
   // 11 microfiche: マイクロフィルム — 黒地 + フィルム穴 + クロスヘア
-  function drawMicrofiche(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.92);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.94, 0.66);
+  function drawMicrofiche(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#0d0d0e';
@@ -564,9 +628,8 @@
   }
 
   // 12 postit: 黄色付箋 — 微回転 + テープアクセント + 影
-  function drawPostit(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.95);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.86, 0.7);
+  function drawPostit(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
     const cx = left + w / 2;
     const cy = top + h / 2;
@@ -602,9 +665,8 @@
   }
 
   // 13 chalk: 黒板チョーク — 黒板 + チョーク粉 + 白文字
-  function drawChalk(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.95);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.9, 0.66);
+  function drawChalk(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     // 黒板色 (緑寄り墨)
@@ -634,9 +696,8 @@
   }
 
   // 14 typewriter: タイプライター — 紙地 + 文字毎 Y ズレ + インクにじみ
-  function drawTypewriter(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize * 0.92);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.86, 0.61);
+  function drawTypewriter(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#f4ead4';
@@ -670,9 +731,8 @@
   }
 
   // 15 neon: ネオン — 黒地 + ピンク&シアン二重グロー
-  function drawNeon(context, canvas, text, baseSize, margin, position) {
-    const font = fontDecl(700, baseSize);
-    const { w, h, fontSize } = measureBox(context, font, text, 0.98, 0.7);
+  function drawNeon(context, canvas, text, metrics, margin, position) {
+    const { font, w, h, fontSize } = metrics;
     const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#0a0a14';
@@ -741,7 +801,6 @@
   };
 
   globalThis.EvidenceShotStampRenderer = {
-    drawTimestamp,
-    drawFooterLabel,
+    drawStamps,
   };
 })();

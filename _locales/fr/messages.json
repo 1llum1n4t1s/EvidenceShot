@@ -3,7 +3,7 @@
     "message": "EvidenceShot"
   },
   "extDescription": {
-    "message": "Extension pour tests web : capture la zone visible ou des pages défilantes assemblées, enregistrées avec horodatage."
+    "message": "Extension pour tests web\u00a0: capture la zone visible ou des pages défilantes assemblées, enregistrées avec horodatage."
   },
   "extActionTitle": {
     "message": "EvidenceShot"
@@ -36,7 +36,7 @@
     "message": "Format de fichier"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG (avec détection des altérations)"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "Préfixe du nom de fichier"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "p. ex. audit-2026 (vide = nom du site)"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "Si ce champ est vide, `screenshot-{domain}` est utilisé. La date et l’extension sont ajoutées automatiquement."
+    "message": "p. ex. audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "Copier dans le presse-papiers"
@@ -69,19 +66,19 @@
     "message": "Ajouter un horodatage"
   },
   "popupNoteTimestampEnabled": {
-    "message": "Incruste dans le coin inférieur droit une date et une heure façon appareil photo argentique."
+    "message": "Ajoute la date et l’heure de la capture dans le coin inférieur droit."
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "Inclure le fuseau horaire"
   },
   "popupNoteTimestampIncludeTimezone": {
-    "message": "Ajoute le fuseau horaire (p. ex. +09:00) à la fin de l’horodatage (uniquement si « Ajouter un horodatage » est activé)."
+    "message": "Ajoute le fuseau horaire (p. ex. +09:00) à la fin de l’horodatage (uniquement si «\u00a0Ajouter un horodatage\u00a0» est activé)."
   },
   "popupNoteShortcutChecking": {
     "message": "Vérification de l’attribution du raccourci."
   },
   "popupNoteShortcutCurrent": {
-    "message": "Raccourci : $SHORTCUT$",
+    "message": "Raccourci\u00a0: $SHORTCUT$",
     "placeholders": {
       "shortcut": {
         "content": "$1"
@@ -92,7 +89,7 @@
     "message": "Aucun raccourci n’est attribué. Cliquez sur le bouton ci-dessous pour ouvrir la page de configuration."
   },
   "popupNoteShortcutDefault": {
-    "message": "Raccourci suggéré : Ctrl+Shift+Y"
+    "message": "Raccourci suggéré\u00a0: Ctrl+Shift+Y"
   },
   "popupShortcutSetupButton": {
     "message": "Configurer le raccourci"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "(Horodatage désactivé)"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "(Texte fixe en bas à gauche non défini)"
-  },
   "popupLabelCaptureMode": {
     "message": "Zone de capture"
   },
@@ -134,7 +128,7 @@
     "message": "Échec de la capture."
   },
   "popupStatusSaved": {
-    "message": "Enregistré : $FILENAME$",
+    "message": "Enregistré\u00a0: $FILENAME$",
     "placeholders": {
       "filename": {
         "content": "$1"
@@ -142,7 +136,7 @@
     }
   },
   "popupStatusSavedAndCopied": {
-    "message": "Enregistré et copié dans le presse-papiers : $FILENAME$",
+    "message": "Enregistré et copié dans le presse-papiers\u00a0: $FILENAME$",
     "placeholders": {
       "filename": {
         "content": "$1"
@@ -150,15 +144,7 @@
     }
   },
   "popupStatusSavedCopyFailed": {
-    "message": "Enregistré, mais la copie dans le presse-papiers a échoué : $FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "Enregistré. La copie dans le presse-papiers a été ignorée, car l’image a été découpée en plusieurs parties : $FILENAME$",
+    "message": "Enregistré, mais la copie dans le presse-papiers a échoué\u00a0: $FILENAME$",
     "placeholders": {
       "filename": {
         "content": "$1"
@@ -166,49 +152,49 @@
     }
   },
   "optionTimestampStyleManuscript": {
-    "message": "Preuve : Document officiel"
+    "message": "Document officiel"
   },
   "optionTimestampStyleSeal": {
-    "message": "Preuve : Sceau vermillon"
+    "message": "Sceau vermillon"
   },
   "optionTimestampStyleLedger": {
-    "message": "Preuve : Registre comptable"
+    "message": "Registre comptable"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "Preuve : Plan bleu"
+    "message": "Plan bleu"
   },
   "optionTimestampStyleTerminal": {
-    "message": "Preuve : Terminal CLI"
+    "message": "Terminal CLI"
   },
   "optionTimestampStyleReceipt": {
-    "message": "Preuve : Reçu thermique"
+    "message": "Reçu thermique"
   },
   "optionTimestampStyleKraft": {
-    "message": "Preuve : Étiquette en papier kraft"
+    "message": "Étiquette en papier kraft"
   },
   "optionTimestampStyleCarbon": {
-    "message": "Preuve : Copie carbone"
+    "message": "Copie carbone"
   },
   "optionTimestampStyleStencil": {
-    "message": "Preuve : Pochoir"
+    "message": "Pochoir"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "Preuve : Sceau de cire"
+    "message": "Sceau de cire"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "Preuve : Microfiche"
+    "message": "Microfiche"
   },
   "optionTimestampStylePostit": {
-    "message": "Personnel : Pense-bête jaune"
+    "message": "Pense-bête jaune"
   },
   "optionTimestampStyleChalk": {
-    "message": "Personnel : Craie sur tableau noir"
+    "message": "Craie sur tableau noir"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "Personnel : Machine à écrire"
+    "message": "Machine à écrire"
   },
   "optionTimestampStyleNeon": {
-    "message": "Personnel : Enseigne néon"
+    "message": "Enseigne néon"
   },
   "optionTimestampSizeXs": {
     "message": "Très petite"
@@ -229,7 +215,7 @@
     "message": "Zone visible uniquement (1 écran)"
   },
   "optionCaptureModeFullPage": {
-    "message": "Page entière (avec mise en page)"
+    "message": "Page entière"
   },
   "optionCaptureModeMainColumn": {
     "message": "Contenu principal uniquement"
@@ -253,7 +239,7 @@
     "message": "Échec de l’ajustement de la position de défilement."
   },
   "errCaptureScrollStalled": {
-    "message": "La capture a été interrompue, car la page n’a pas pu défiler jusqu’à la position prévue."
+    "message": "La capture a été interrompue, car la page ne défilait plus. Vous pouvez capturer uniquement la zone visible."
   },
   "errCaptureSliceTransferFailed": {
     "message": "Échec du transfert des données du fragment capturé."
@@ -274,7 +260,7 @@
     "message": "Échec du démarrage du téléchargement."
   },
   "errOffscreenNotReady": {
-    "message": "Échec de la préparation de l’enregistrement. Le démarrage d’offscreen ne s’est pas terminé."
+    "message": "Impossible de préparer l’enregistrement. Redémarrez le navigateur et réessayez."
   },
   "errCaptureTabSwitched": {
     "message": "La capture a été interrompue, car vous avez changé d’onglet. Gardez l’onglet cible actif et réessayez."
@@ -283,58 +269,58 @@
     "message": "La capture a été interrompue, car la page a changé. Gardez la même page ouverte et réessayez."
   },
   "errDownloadIdMissing": {
-    "message": "Impossible d’obtenir l’identifiant du téléchargement."
+    "message": "Le navigateur n’a pas commencé à enregistrer le fichier. Vérifiez les paramètres de téléchargement et réessayez."
   },
   "errDownloadInterrupted": {
     "message": "Le téléchargement a été interrompu avant la fin."
   },
   "errCaptureSessionIdMissing": {
-    "message": "L’identifiant de la session de capture est manquant."
+    "message": "La capture a été perdue en cours de route. Recommencez la capture."
   },
   "errCaptureSessionMismatch": {
-    "message": "La session de capture ne correspond pas."
+    "message": "La capture a été confondue avec une autre. Recommencez la capture."
   },
   "errCaptureStepInvalid": {
-    "message": "Position de capture non valide."
+    "message": "La page a changé pendant la capture. Recommencez la capture."
   },
   "errCaptureCanvasTooLarge": {
-    "message": "Le canevas de capture est plus grand que prévu. Mettez à jour vers la dernière version et réessayez."
+    "message": "La page est trop grande pour une seule image. Réduisez la fenêtre ou capturez uniquement la zone visible."
   },
   "errViewportTooTall": {
-    "message": "La zone d’affichage est trop haute pour être capturée. Réduisez la fenêtre et réessayez."
+    "message": "La fenêtre est trop haute pour être capturée. Réduisez-la et réessayez."
   },
   "errInvalidCaller": {
-    "message": "Appelant non valide."
+    "message": "La demande a été refusée. Rechargez la page et réessayez."
   },
   "errCallerNotAllowed": {
-    "message": "Cet appelant n’est pas autorisé à exécuter cette action."
+    "message": "La demande a été refusée. Rechargez la page et réessayez."
   },
   "errInvalidCallerUrl": {
-    "message": "URL de l’appelant non valide."
+    "message": "La demande a été refusée. Rechargez la page et réessayez."
   },
   "errChannelTokenMissing": {
-    "message": "Le jeton du canal est manquant."
+    "message": "La connexion avec la page a été perdue. Rechargez-la et réessayez."
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "L’authentification de la session de capture n’est pas valide."
+    "message": "La capture n’a pas pu être vérifiée. Recommencez la capture."
   },
   "errCaptureMetaMissing": {
-    "message": "Les métadonnées de la capture n’ont pas été reçues."
+    "message": "Impossible de lire les informations de la page. Rechargez-la et réessayez."
   },
   "errImageSaveFailed": {
     "message": "Échec de l’enregistrement de l’image."
   },
   "errCaptureSessionNotFound": {
-    "message": "Session de capture introuvable."
+    "message": "La capture a été perdue en cours de route. Recommencez la capture."
   },
   "errCaptureSessionAuthFailed": {
-    "message": "Échec de l’authentification de la session de capture."
+    "message": "La capture n’a pas pu être vérifiée. Recommencez la capture."
   },
   "errCaptureDataInvalid": {
-    "message": "Les données capturées ne sont pas valides."
+    "message": "Impossible de lire l’image capturée. Recommencez la capture."
   },
   "errCaptureMetaLoadFailed": {
-    "message": "Échec du chargement des métadonnées de la capture."
+    "message": "Impossible de lire les informations de la page. Rechargez-la et réessayez."
   },
   "errImageConvertFailed": {
     "message": "Échec de la conversion de l’image."
@@ -357,6 +343,201 @@
   "errCaptureSliceTooLarge": {
     "message": "Les données de capture sont trop volumineuses. Réduisez la fenêtre et réessayez."
   },
+  "popupEvidenceNotePng": {
+    "message": "Le PNG intègre l’URL de la page (sans requête ni ancre), le titre, l’heure, la version de l’extension et une empreinte de l’image pour détecter les altérations. Ce n’est pas une signature électronique."
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG et WEBP ne contiennent pas de données de détection des altérations. Choisissez PNG si nécessaire."
+  },
+  "popupSummaryDateOn": {
+    "message": "Avec horodatage"
+  },
+  "popupSummaryDateOff": {
+    "message": "Sans horodatage"
+  },
+  "popupSummaryCopyOn": {
+    "message": "Avec copie"
+  },
+  "popupSummaryCopyOff": {
+    "message": "Sans copie"
+  },
+  "popupCancelButton": {
+    "message": "Annuler"
+  },
+  "popupStagePreparing": {
+    "message": "Préparation de la capture"
+  },
+  "popupStageCapturing": {
+    "message": "Capture en cours"
+  },
+  "popupStageSaving": {
+    "message": "Enregistrement"
+  },
+  "popupStageRestoring": {
+    "message": "Restauration de la page"
+  },
+  "popupStageCancelling": {
+    "message": "Annulation…"
+  },
+  "popupProgressScreens": {
+    "message": "Écran $DONE$ sur $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "Fichier $INDEX$ sur $COUNT$",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "Gardez cet onglet affiché et ne le fermez pas."
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "Si vous fermez cette fenêtre, la copie dans le presse-papiers n’aura pas lieu."
+  },
+  "popupResultUnknown": {
+    "message": "Impossible de confirmer le résultat de la capture."
+  },
+  "popupStatusCancelled": {
+    "message": "La capture a été annulée."
+  },
+  "popupStatusPartial": {
+    "message": "Arrêt après l’enregistrement de $SAVED$ fichiers sur $PLANNED$\u00a0: $REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "Enregistré en $COUNT$ fichiers\u00a0: $FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "Pas de copie dans le presse-papiers pour les images découpées."
+  },
+  "popupShowInFolder": {
+    "message": "Afficher dans le dossier"
+  },
+  "popupFileNotFound": {
+    "message": "Le fichier est introuvable."
+  },
+  "popupLastCapture": {
+    "message": "Dernière capture"
+  },
+  "popupLastSaved": {
+    "message": "Enregistrée"
+  },
+  "popupLastSavedCopied": {
+    "message": "Enregistrée et copiée"
+  },
+  "popupLastCopyFailed": {
+    "message": "Enregistrée, mais non copiée"
+  },
+  "popupLastCopyPending": {
+    "message": "Enregistrée\u00a0; copie non terminée"
+  },
+  "popupLastPartial": {
+    "message": "$SAVED$ fichiers enregistrés sur $PLANNED$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "Annulée"
+  },
+  "popupLastFailed": {
+    "message": "Échec"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "Impossible de charger vos réglages. Les valeurs par défaut sont affichées."
+  },
+  "errSettingsLoadFailed": {
+    "message": "Impossible de charger vos réglages. Ouvrez EvidenceShot et réessayez."
+  },
+  "popupReloadButton": {
+    "message": "Recharger les réglages"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "Impossible d’enregistrer vos réglages. Cette capture utilise ce qui est affiché."
+  },
+  "popupCaptureViewportOnly": {
+    "message": "Capturer uniquement la zone visible"
+  },
+  "popupShortcutChangeButton": {
+    "message": "Modifier le raccourci"
+  },
+  "popupFileNameExample": {
+    "message": "Exemple\u00a0: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "Les caractères ou noms interdits dans un nom de fichier sont ajustés."
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "Activez l’horodatage ou saisissez le texte en bas à gauche pour les choisir."
+  },
+  "popupFooterShrunk": {
+    "message": "Le texte en bas à gauche est long\u00a0: il est dessiné plus petit."
+  },
+  "popupFooterTruncated": {
+    "message": "Le texte en bas à gauche est trop long\u00a0: sa fin est remplacée par «\u00a0…\u00a0»."
+  },
+  "popupFooterOmitted": {
+    "message": "Pas de place à côté de l’horodatage\u00a0: le texte en bas à gauche n’est pas dessiné."
+  },
+  "popupFooterMainColumnNote": {
+    "message": "«\u00a0Contenu principal uniquement\u00a0» produit une image plus étroite\u00a0: le texte peut être davantage raccourci."
+  },
+  "popupResultFooterTruncated": {
+    "message": "Le texte en bas à gauche a été raccourci."
+  },
+  "popupResultFooterOmitted": {
+    "message": "Le texte en bas à gauche n’a pas été dessiné, faute de place."
+  },
+  "optionGroupEvidence": {
+    "message": "Preuve"
+  },
+  "optionGroupPersonal": {
+    "message": "Personnel"
+  },
+  "popupShowSamplesButton": {
+    "message": "Comparer les exemples de style"
+  },
   "languageAuto": {
     "message": "Automatique (navigateur)"
   },
@@ -370,6 +551,6 @@
     "message": "Contacter le support"
   },
   "kagayoiSupportRate": {
-    "message": "Évaluez-nous !"
+    "message": "Évaluez-nous\u00a0!"
   }
 }

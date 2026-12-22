@@ -19,7 +19,8 @@
   // ページ左端へ移動する。mainColumn の検出済み crop 座標と実ピクセルのずれも防ぐ。
   // 15 → 16: scroll-snap 等で計画位置からずれたスライスを成功扱いせず中止する。
   // 16 → 17: 全モードで水平・垂直の計画位置を照合し、1スライス単位の分割を許可する。
-  const CONTROLLER_VERSION = 17;
+  // 17 → 18: コピー処理の計測の重複終了を除き、撮影セッションの未読項目を削除する。
+  const CONTROLLER_VERSION = 18;
 
   const previousController = globalThis[CONTROLLER_KEY];
   previousController?.dispose?.();
@@ -28,7 +29,7 @@
   const t = Shared.t;
   const normalizeUserMessage = Shared.normalizeUserMessage;
   const Constants = globalThis.EvidenceShotConstants;
-  const { MESSAGE_TYPES, CLIPBOARD_STATUS, CAPTURE_SESSION_TTL_MS, MAX_HTML_CLIPBOARD_BYTES, MAX_TILE_CANVAS_AREA } = Constants;
+  const { MESSAGE_TYPES, CAPTURE_SESSION_TTL_MS, MAX_HTML_CLIPBOARD_BYTES, MAX_TILE_CANVAS_AREA } = Constants;
   const state = {
     captureSession: null,
   };
@@ -105,8 +106,6 @@
       const plan = buildCapturePlan(normalizedSettings.captureMode);
       state.captureSession = {
         sessionId,
-        settings: normalizedSettings,
-        startedAt: Date.now(),
         expiresAt: Date.now() + CAPTURE_SESSION_TTL_MS,
         watchdogTimer: null,
         initialScrollX: window.scrollX,
@@ -291,8 +290,7 @@
   // url は composer が URL.createObjectURL した拡張機能 origin 配下の Blob URL で、
   // content script は同一拡張機能 origin で動作するため fetch でこの URL を読める。
   async function copyClipboardFromUrl(url) {
-    // [PERF DEBUG] 計測ラベル付け。fetch / blob 化 / clipboard.write の内訳を可視化する目的。
-    // 計測終了後は revert 予定。
+    // 計測ラベル (perf-build/ でだけ記録される)。fetch と clipboard.write の内訳を見る。
     globalThis.EvidenceShotPerf?.mark('content.copyClipboardFromUrl:start');
     if (!Shared.isExtensionObjectUrl(url)) {
       globalThis.EvidenceShotPerf?.mark('content.copyClipboardFromUrl:end');
@@ -304,8 +302,6 @@
       const response = await fetch(url);
       if (!response.ok) {
         globalThis.EvidenceShotPerf?.mark('content.fetch_blob:end');
-        globalThis.EvidenceShotPerf?.mark('content.copyClipboardFromUrl:end');
-      try { await globalThis.EvidenceShotPerf?.flush('shortcut-capture'); } catch { /* no-op */ }
         return { ok: false, error: t('errClipboardWriteFailed', 'Failed to copy to clipboard.') };
       }
       const blob = await response.blob();

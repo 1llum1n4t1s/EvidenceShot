@@ -36,7 +36,7 @@
     "message": "파일 형식"
   },
   "optionFormatPng": {
-    "message": "PNG"
+    "message": "PNG(변조 감지 정보 포함)"
   },
   "optionFormatJpg": {
     "message": "JPG"
@@ -48,10 +48,7 @@
     "message": "파일 이름 접두사"
   },
   "popupPlaceholderFileNamePrefix": {
-    "message": "예: audit-2026(비우면 사이트 이름 사용)"
-  },
-  "popupNoteFileNamePrefix": {
-    "message": "비워 두면 `screenshot-{domain}`이 사용됩니다. 날짜와 확장자는 자동으로 붙습니다."
+    "message": "예: audit-2026"
   },
   "popupLabelCopyToClipboard": {
     "message": "클립보드에 복사"
@@ -69,7 +66,7 @@
     "message": "타임스탬프 추가"
   },
   "popupNoteTimestampEnabled": {
-    "message": "오른쪽 아래에 필름 카메라 스타일의 날짜와 시간을 새겨 넣습니다."
+    "message": "오른쪽 아래에 캡처 날짜와 시간을 넣습니다."
   },
   "popupLabelTimestampIncludeTimezone": {
     "message": "시간대 포함"
@@ -118,9 +115,6 @@
   "popupPreviewTimestampOff": {
     "message": "(타임스탬프 끔)"
   },
-  "popupPreviewFooterEmpty": {
-    "message": "(왼쪽 아래 고정 텍스트 미설정)"
-  },
   "popupLabelCaptureMode": {
     "message": "캡처 범위"
   },
@@ -157,58 +151,50 @@
       }
     }
   },
-  "popupStatusSavedCopySkippedMultipart": {
-    "message": "저장했습니다. 이미지가 분할되어 클립보드 복사는 건너뛰었습니다: $FILENAME$",
-    "placeholders": {
-      "filename": {
-        "content": "$1"
-      }
-    }
-  },
   "optionTimestampStyleManuscript": {
-    "message": "증빙: 공문서"
+    "message": "공문서"
   },
   "optionTimestampStyleSeal": {
-    "message": "증빙: 붉은 인장"
+    "message": "붉은 인장"
   },
   "optionTimestampStyleLedger": {
-    "message": "증빙: 회계 장부"
+    "message": "회계 장부"
   },
   "optionTimestampStyleBlueprint": {
-    "message": "증빙: 청사진"
+    "message": "청사진"
   },
   "optionTimestampStyleTerminal": {
-    "message": "증빙: 터미널 CLI"
+    "message": "터미널 CLI"
   },
   "optionTimestampStyleReceipt": {
-    "message": "증빙: 감열 영수증"
+    "message": "감열 영수증"
   },
   "optionTimestampStyleKraft": {
-    "message": "증빙: 크라프트지 태그"
+    "message": "크라프트지 태그"
   },
   "optionTimestampStyleCarbon": {
-    "message": "증빙: 먹지 복사"
+    "message": "먹지 복사"
   },
   "optionTimestampStyleStencil": {
-    "message": "증빙: 스텐실"
+    "message": "스텐실"
   },
   "optionTimestampStyleWaxSeal": {
-    "message": "증빙: 밀랍 봉인"
+    "message": "밀랍 봉인"
   },
   "optionTimestampStyleMicrofiche": {
-    "message": "증빙: 마이크로피시"
+    "message": "마이크로피시"
   },
   "optionTimestampStylePostit": {
-    "message": "개인: 노란 포스트잇"
+    "message": "노란 포스트잇"
   },
   "optionTimestampStyleChalk": {
-    "message": "개인: 칠판 분필"
+    "message": "칠판 분필"
   },
   "optionTimestampStyleTypewriter": {
-    "message": "개인: 타자기"
+    "message": "타자기"
   },
   "optionTimestampStyleNeon": {
-    "message": "개인: 네온사인"
+    "message": "네온사인"
   },
   "optionTimestampSizeXs": {
     "message": "매우 작게"
@@ -229,7 +215,7 @@
     "message": "표시 영역만(1화면)"
   },
   "optionCaptureModeFullPage": {
-    "message": "전체 페이지(레이아웃 포함)"
+    "message": "전체 페이지"
   },
   "optionCaptureModeMainColumn": {
     "message": "본문만"
@@ -253,7 +239,7 @@
     "message": "스크롤 위치 조정에 실패했습니다."
   },
   "errCaptureScrollStalled": {
-    "message": "페이지를 예정된 캡처 위치까지 스크롤할 수 없어 캡처를 중단했습니다."
+    "message": "페이지가 더 이상 스크롤되지 않아 캡처를 중단했습니다. 표시 영역만 캡처할 수 있습니다."
   },
   "errCaptureSliceTransferFailed": {
     "message": "캡처한 조각 데이터를 전달하지 못했습니다."
@@ -274,7 +260,7 @@
     "message": "다운로드를 시작하지 못했습니다."
   },
   "errOffscreenNotReady": {
-    "message": "저장 처리 준비에 실패했습니다. offscreen 시작이 완료되지 않았습니다."
+    "message": "저장 준비를 하지 못했습니다. 브라우저를 다시 시작한 후 다시 시도하세요."
   },
   "errCaptureTabSwitched": {
     "message": "탭을 전환하여 캡처를 중단했습니다. 대상 탭을 활성 상태로 유지하고 다시 시도하세요."
@@ -283,58 +269,58 @@
     "message": "페이지가 이동하여 캡처를 중단했습니다. 같은 페이지를 열어 둔 채 다시 시도하세요."
   },
   "errDownloadIdMissing": {
-    "message": "다운로드 ID를 가져올 수 없습니다."
+    "message": "브라우저가 파일 저장을 시작하지 않았습니다. 다운로드 설정을 확인한 후 다시 시도하세요."
   },
   "errDownloadInterrupted": {
     "message": "다운로드가 완료되기 전에 중단되었습니다."
   },
   "errCaptureSessionIdMissing": {
-    "message": "캡처 세션 ID가 없습니다."
+    "message": "캡처가 도중에 사라졌습니다. 다시 캡처하세요."
   },
   "errCaptureSessionMismatch": {
-    "message": "캡처 세션이 일치하지 않습니다."
+    "message": "다른 캡처와 뒤섞였습니다. 다시 캡처하세요."
   },
   "errCaptureStepInvalid": {
-    "message": "캡처 위치가 올바르지 않습니다."
+    "message": "캡처 중에 페이지가 바뀌었습니다. 다시 캡처하세요."
   },
   "errCaptureCanvasTooLarge": {
-    "message": "캡처 캔버스가 예상보다 큽니다. 최신 버전으로 업데이트한 후 다시 시도하세요."
+    "message": "페이지가 너무 커서 한 장으로 저장할 수 없습니다. 창을 줄이거나 표시 영역만 캡처하세요."
   },
   "errViewportTooTall": {
-    "message": "뷰포트가 너무 커서 캡처할 수 없습니다. 창을 작게 줄인 후 다시 시도하세요."
+    "message": "창이 너무 높아 캡처할 수 없습니다. 창을 줄인 후 다시 시도하세요."
   },
   "errInvalidCaller": {
-    "message": "호출 주체가 올바르지 않습니다."
+    "message": "요청이 거부되었습니다. 페이지를 새로고침한 후 다시 시도하세요."
   },
   "errCallerNotAllowed": {
-    "message": "이 호출 주체는 이 작업을 실행할 수 없습니다."
+    "message": "요청이 거부되었습니다. 페이지를 새로고침한 후 다시 시도하세요."
   },
   "errInvalidCallerUrl": {
-    "message": "호출 주체의 URL이 올바르지 않습니다."
+    "message": "요청이 거부되었습니다. 페이지를 새로고침한 후 다시 시도하세요."
   },
   "errChannelTokenMissing": {
-    "message": "채널 토큰이 없습니다."
+    "message": "페이지와의 연결이 끊겼습니다. 새로고침한 후 다시 시도하세요."
   },
   "errCaptureSessionAuthInvalid": {
-    "message": "캡처 세션 인증이 올바르지 않습니다."
+    "message": "캡처를 확인할 수 없습니다. 다시 캡처하세요."
   },
   "errCaptureMetaMissing": {
-    "message": "캡처 메타데이터를 받지 못했습니다."
+    "message": "페이지 정보를 읽을 수 없습니다. 새로고침한 후 다시 시도하세요."
   },
   "errImageSaveFailed": {
     "message": "이미지를 저장하지 못했습니다."
   },
   "errCaptureSessionNotFound": {
-    "message": "캡처 세션을 찾을 수 없습니다."
+    "message": "캡처가 도중에 사라졌습니다. 다시 캡처하세요."
   },
   "errCaptureSessionAuthFailed": {
-    "message": "캡처 세션 인증에 실패했습니다."
+    "message": "캡처를 확인할 수 없습니다. 다시 캡처하세요."
   },
   "errCaptureDataInvalid": {
-    "message": "캡처 데이터가 올바르지 않습니다."
+    "message": "캡처한 이미지를 읽을 수 없습니다. 다시 캡처하세요."
   },
   "errCaptureMetaLoadFailed": {
-    "message": "캡처 메타데이터를 불러오지 못했습니다."
+    "message": "페이지 정보를 읽을 수 없습니다. 새로고침한 후 다시 시도하세요."
   },
   "errImageConvertFailed": {
     "message": "이미지 변환에 실패했습니다."
@@ -356,6 +342,201 @@
   },
   "errCaptureSliceTooLarge": {
     "message": "캡처 데이터가 너무 큽니다. 창을 작게 줄인 후 다시 시도하세요."
+  },
+  "popupEvidenceNotePng": {
+    "message": "PNG에는 페이지 URL(쿼리와 해시 제외), 제목, 시각, 확장 프로그램 버전, 이미지 해시를 넣어 변조를 감지할 수 있습니다. 전자 서명은 아닙니다."
+  },
+  "popupEvidenceNoteOther": {
+    "message": "JPG와 WEBP에는 변조 감지 정보가 들어가지 않습니다. 필요하면 PNG를 선택하세요."
+  },
+  "popupSummaryDateOn": {
+    "message": "날짜 있음"
+  },
+  "popupSummaryDateOff": {
+    "message": "날짜 없음"
+  },
+  "popupSummaryCopyOn": {
+    "message": "복사 있음"
+  },
+  "popupSummaryCopyOff": {
+    "message": "복사 없음"
+  },
+  "popupCancelButton": {
+    "message": "중지"
+  },
+  "popupStagePreparing": {
+    "message": "캡처를 준비하는 중"
+  },
+  "popupStageCapturing": {
+    "message": "캡처하는 중"
+  },
+  "popupStageSaving": {
+    "message": "저장하는 중"
+  },
+  "popupStageRestoring": {
+    "message": "페이지를 되돌리는 중"
+  },
+  "popupStageCancelling": {
+    "message": "중지하는 중…"
+  },
+  "popupProgressScreens": {
+    "message": "$TOTAL$화면 중 $DONE$화면",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressFiles": {
+    "message": "파일 $COUNT$개 중 $INDEX$번째",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupProgressKeepTab": {
+    "message": "이 탭을 표시한 채로 두고 닫지 마세요."
+  },
+  "popupProgressKeepOpenForCopy": {
+    "message": "이 창을 닫으면 클립보드에 복사되지 않습니다."
+  },
+  "popupResultUnknown": {
+    "message": "캡처 결과를 확인할 수 없습니다."
+  },
+  "popupStatusCancelled": {
+    "message": "캡처를 중지했습니다."
+  },
+  "popupStatusPartial": {
+    "message": "파일 $PLANNED$개 중 $SAVED$개를 저장하고 멈췄습니다: $REASON$",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      }
+    }
+  },
+  "popupStatusSavedParts": {
+    "message": "파일 $COUNT$개로 나누어 저장했습니다: $FILENAME$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "filename": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupStatusCopySkippedParts": {
+    "message": "분할한 이미지는 클립보드에 복사하지 않습니다."
+  },
+  "popupShowInFolder": {
+    "message": "폴더에서 보기"
+  },
+  "popupFileNotFound": {
+    "message": "파일을 찾을 수 없습니다."
+  },
+  "popupLastCapture": {
+    "message": "지난 캡처"
+  },
+  "popupLastSaved": {
+    "message": "저장됨"
+  },
+  "popupLastSavedCopied": {
+    "message": "저장 및 복사됨"
+  },
+  "popupLastCopyFailed": {
+    "message": "저장됨, 복사 실패"
+  },
+  "popupLastCopyPending": {
+    "message": "저장됨, 복사 미완료"
+  },
+  "popupLastPartial": {
+    "message": "파일 $PLANNED$개 중 $SAVED$개 저장",
+    "placeholders": {
+      "planned": {
+        "content": "$1"
+      },
+      "saved": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupLastCancelled": {
+    "message": "중지됨"
+  },
+  "popupLastFailed": {
+    "message": "실패"
+  },
+  "popupSettingsLoadFailed": {
+    "message": "설정을 불러오지 못했습니다. 기본값을 표시합니다."
+  },
+  "errSettingsLoadFailed": {
+    "message": "설정을 불러오지 못했습니다. EvidenceShot을 열고 다시 시도하세요."
+  },
+  "popupReloadButton": {
+    "message": "설정 다시 불러오기"
+  },
+  "popupSettingsSaveFailed": {
+    "message": "설정을 저장하지 못했습니다. 이번에는 화면의 설정으로 캡처합니다."
+  },
+  "popupCaptureViewportOnly": {
+    "message": "표시 영역만 캡처"
+  },
+  "popupShortcutChangeButton": {
+    "message": "단축키 변경"
+  },
+  "popupFileNameExample": {
+    "message": "파일 이름 예: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupFileNameAdjusted": {
+    "message": "파일 이름에 쓸 수 없는 문자나 이름은 조정됩니다."
+  },
+  "popupDecorationsDisabledHint": {
+    "message": "날짜를 켜거나 왼쪽 아래 텍스트를 입력하면 선택할 수 있습니다."
+  },
+  "popupFooterShrunk": {
+    "message": "왼쪽 아래 텍스트가 길어 작게 그립니다."
+  },
+  "popupFooterTruncated": {
+    "message": "왼쪽 아래 텍스트가 너무 길어 끝을 ‘…’로 줄입니다."
+  },
+  "popupFooterOmitted": {
+    "message": "날짜 옆에 자리가 없어 왼쪽 아래 텍스트는 그리지 않습니다."
+  },
+  "popupFooterMainColumnNote": {
+    "message": "‘본문만’은 이미지 폭이 좁아져 텍스트가 더 줄어들 수 있습니다."
+  },
+  "popupResultFooterTruncated": {
+    "message": "왼쪽 아래 텍스트의 끝을 줄였습니다."
+  },
+  "popupResultFooterOmitted": {
+    "message": "자리가 없어 왼쪽 아래 텍스트는 그리지 않았습니다."
+  },
+  "optionGroupEvidence": {
+    "message": "증빙"
+  },
+  "optionGroupPersonal": {
+    "message": "개인"
+  },
+  "popupShowSamplesButton": {
+    "message": "디자인 예시 비교"
   },
   "languageAuto": {
     "message": "자동(브라우저)"

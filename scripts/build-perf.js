@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // パフォーマンス計測専用ビルドスクリプト
-// 本番 manifest をベースに `permissions` に `tabs` を一時追加した perf-build/ を生成する。
+// 本番 manifest をベースに `permissions` に `tabs` を一時追加し、計測 (src/shared/perf.js) を有効にした perf-build/ を生成する。
 // cxcx などの自動計測ハーネスが chrome.tabs.query/get で対象タブの URL を取得するために必要。
 // `tabs` 権限を本番に入れると CWS / AMO の privacy practices 再記入や審査リスクが増えるため、
 // 計測時のみこの build を `cxcx run --ext perf-build` で指定する。
@@ -43,6 +43,15 @@ function main() {
     if (!fs.existsSync(s)) continue;
     copyDir(s, path.join(OUT_DIR, d));
   }
+
+  // 配信物では無効の計測 (src/shared/perf.js) を、perf-build/ の複製でだけ有効にする。
+  const perfPath = path.join(OUT_DIR, 'src', 'shared', 'perf.js');
+  const perfSource = fs.readFileSync(perfPath, 'utf8');
+  if (!perfSource.includes('const ENABLED = false;')) {
+    console.error('perf.js の有効化の印 (const ENABLED = false;) が見つかりません');
+    process.exit(1);
+  }
+  fs.writeFileSync(perfPath, perfSource.replace('const ENABLED = false;', 'const ENABLED = true;'), 'utf8');
   console.log(`perf-build/ 生成完了: ${OUT_DIR}`);
 }
 

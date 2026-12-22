@@ -42,6 +42,7 @@
 - Data types not collected: `Health information` / `Financial and payment information` / `Location` / `Web history` / `User activity` / `Website content`
 - Certifications (all three checked): `I do not sell or transfer user data to third parties, outside of the approved use cases` / `I do not use or transfer user data for purposes that are unrelated to my item's single purpose` / `I do not use or transfer user data to determine creditworthiness or for lending purposes`
 - Data sharing with third parties: `Sent to Kagayoi Support (https://support.kagayoi.com) only when the user submits a support request`
+- Temporary storage: the unsent support form (name, email, category, subject, message, verified or code-requested email, request time, and duplicate-prevention key) is kept only in `storage.session`. It is removed on successful submission, when the text fields are all cleared, when the form is opened while verified as a different account, or when the browser is closed or the extension is reloaded. The verification code and authentication token are not part of the draft.
 - Sale/advertising use: `No`
 - Tracking/analytics SDK: `None`
 - Processing location: `Screenshots and capture history remain local; only submitted support data is processed by Kagayoi Support`

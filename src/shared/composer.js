@@ -8,7 +8,7 @@
 // API:
 //   globalThis.EvidenceShotComposer.begin(sessionId, sessionSecret, meta)        -> {ok, error?}
 //   globalThis.EvidenceShotComposer.addSlice(sessionId, sessionSecret, capture)  -> {ok, error?}
-//   globalThis.EvidenceShotComposer.finalize(sessionId, sessionSecret)           -> {ok, fileName, downloadUrl, savedAsFormat, clipboardStatus, clipboardError, clipboardObjectUrl, error?}
+//   globalThis.EvidenceShotComposer.finalize(sessionId, sessionSecret)           -> {ok, fileName, downloadUrl, savedAsFormat, footerFit, clipboardStatus, clipboardError, clipboardObjectUrl, error?}
 //   globalThis.EvidenceShotComposer.abort(sessionId, sessionSecret)              -> {ok, error?}
 //   globalThis.EvidenceShotComposer.revokeDownloadUrl(downloadUrl)               -> void
 //   globalThis.EvidenceShotComposer.purgeAllSessions()                           -> void
@@ -251,8 +251,7 @@
   }
 
   async function finalizeCaptureSession(sessionId, sessionSecret) {
-    // [PERF DEBUG] 計測ラベル付け。撮影完了→OK バッジまでの所要時間内訳を可視化する目的。
-    // 計測終了後は revert 予定。
+    // 計測ラベル (perf-build/ でだけ記録される)。
     globalThis.EvidenceShotPerf?.mark('composer.finalize:start');
     const session = captureSessions.get(sessionId);
     if (!session) {
@@ -313,19 +312,7 @@
       globalThis.EvidenceShotPerf?.mark('composer.finalize.await_fonts:end');
 
       globalThis.EvidenceShotPerf?.mark('composer.finalize.stamp_draw:start');
-      if (settings.timestampEnabled) {
-        StampRenderer.drawTimestamp(
-          context,
-          canvas,
-          settings.timestampStyle,
-          settings.timestampSize,
-          settings.timestampIncludeTimezone
-        );
-      }
-
-      if (settings.footerText) {
-        StampRenderer.drawFooterLabel(context, canvas, settings.footerText, settings.timestampStyle, settings.timestampSize);
-      }
+      const { footerFit } = StampRenderer.drawStamps(context, canvas, settings);
       globalThis.EvidenceShotPerf?.mark('composer.finalize.stamp_draw:end');
 
       // クリップボード書き込みは composer 自身からは行わない
@@ -406,18 +393,21 @@
       globalThis.EvidenceShotPerf?.mark('composer.finalize:end');
       // offscreen context では chrome.storage.local.set が silent fail するケースが観測されたため
       // marks を return value にバケツリレーで載せて SW 側で storage に書く。
-      const perfMarksForRelay = globalThis.EvidenceShotPerf?.drainMarks?.() || [];
+      // Firefox は background と同じ context で collector を共有するので、抜き出さず background の flush に任せる。
+      const perf = globalThis.EvidenceShotPerf;
+      const perfMarksForRelay = perf?.context === 'offscreen' ? perf.drainMarks() : [];
       return {
         ok: true,
         fileName,
         downloadUrl,
         savedAsFormat,
+        footerFit,
         clipboardStatus: clipboardResult.status,
         clipboardError: clipboardResult.error,
         // pending_in_content の場合のみ意味のある URL。content script で fetch して clipboard.write に渡す。
         clipboardObjectUrl,
         _perfMarks: perfMarksForRelay,
-        _perfCtx: globalThis.EvidenceShotPerf?.context || null,
+        _perfCtx: perf?.context || null,
       };
     } catch (error) {
       return {
@@ -654,10 +644,8 @@
     dv.setUint32(0, data.length);
     buf.set(typeBytes, 4);
     buf.set(data, 8);
-    const crcInput = new Uint8Array(typeBytes.length + data.length);
-    crcInput.set(typeBytes, 0);
-    crcInput.set(data, typeBytes.length);
-    dv.setUint32(8 + data.length, pngCrc32(crcInput));
+    // CRC の対象は type と data (buf の 4 バイト目から)。
+    dv.setUint32(8 + data.length, pngCrc32(buf.subarray(4, 8 + data.length)));
     return buf;
   }
 

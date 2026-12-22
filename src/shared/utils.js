@@ -129,18 +129,12 @@
     return normalizeSettings(result[SETTINGS_KEY] || {});
   }
 
-  function saveSettings(partialSettings, currentSettings) {
+  // 引数は全項目を持つ設定 (popup のフォーム全体)。保存済みの値とは混ぜない。
+  function saveSettings(settings) {
     saveSettingsChain = saveSettingsChain
       .catch(() => undefined)
       .then(async () => {
-        // currentSettings が渡されればそれを基に正規化する。popup は現在値を持っているので
-        // storage.local からの再読込は不要 (read-modify-write の RTT 削減)。
-        // 渡されない場合は安全側で読み直す。
-        const current = currentSettings || await loadSettings();
-        const next = normalizeSettings({
-          ...current,
-          ...partialSettings,
-        });
+        const next = normalizeSettings(settings);
         await chrome.storage.local.set({ [SETTINGS_KEY]: next });
         return next;
       });
@@ -197,7 +191,6 @@
     const timezone = formatTimezoneOffset(date);
     return {
       year: date.getFullYear(),
-      shortYear: String(date.getFullYear()).slice(-2),
       month: pad2(date.getMonth() + 1),
       day: pad2(date.getDate()),
       hours: pad2(date.getHours()),
@@ -234,6 +227,22 @@
     } catch {
       return false;
     }
+  }
+
+  // scripting API が特殊ページ (ストア・chrome:// など) への注入を拒否したときの文言判定。
+  function isInjectionDeniedError(error) {
+    const message = String(error?.message || '');
+    return (
+      message.includes('cannot be scripted') ||
+      message.includes('Cannot access') ||
+      message.includes('Missing host permission')
+    );
+  }
+
+  // ダウンロード ID は使い回され得るので、開始時刻が撮影の時間内のものだけを同じ保存とみなす。
+  function isDownloadFromCapture(item, startedAt, finishedAt) {
+    const downloadedAt = Date.parse(item?.startTime);
+    return downloadedAt >= startedAt && downloadedAt <= finishedAt;
   }
 
   function isExtensionObjectUrl(rawUrl) {
@@ -339,7 +348,9 @@
     buildTimestamp,
     buildFileName,
     isCapturableUrl,
+    isDownloadFromCapture,
     isExtensionObjectUrl,
+    isInjectionDeniedError,
     t,
     normalizeUserMessage,
     respondAsync,

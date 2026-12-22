@@ -1,6 +1,6 @@
 {
   "brand": "EvidenceShot",
-  "icon": "icons/icon.svg",
+  "icon": "webstore/icon.svg",
   "extensionDir": ".",
   "palette": { "primary": "#19B4C4", "secondary": "#F59E1F" },
   "locales": ["en", "ja", "zh_CN", "zh_TW", "ko", "es", "fr", "de", "pt_BR"],

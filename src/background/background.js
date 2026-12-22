@@ -28,7 +28,6 @@ const {
   CAPTURE_INTERVAL_MS,
   CAPTURE_HISTORY_KEY,
   CAPTURE_HISTORY_MAX,
-  CAPTURE_LOCK_KEY,
   MAX_CAPTURE_DATA_URL_LENGTH,
   MESSAGE_TYPES,
   CLIPBOARD_STATUS,
@@ -98,10 +97,8 @@ function createComposer() {
 // このクロージャに閉じ込め、外部からは Composer インターフェース (begin/addSlice/...) で見える。
 function createOffscreenComposerAdapter() {
   let creatingOffscreenDocumentPromise = null;
-  // ready-check polling: 50ms → 25ms に半減することで offscreen 起動完了の検出を高速化。
-  // 旧 50ms × 20 回 = 最大 1 秒の polling overhead を 500ms に圧縮。retry 回数は維持して
-  // タイムアウトまでの実時間は同じ (= ハング検知の感度は変えない)。cxcx 計測で composer.begin
-  // 全体が ~270ms かかっていたうちポーリング待機が ~50-100ms 含まれており、その削減が狙い。
+  // ready-check polling: 25ms 間隔で最大 40 回 (待機の合計は約 1 秒)。起動完了を早く検出しつつ
+  // 打ち切りまでの時間は保つため、間隔を 50ms から半分にした分、回数を 20 回から倍にしている。
   const OFFSCREEN_READY_RETRY_COUNT = 40;
   const OFFSCREEN_READY_RETRY_DELAY_MS = 25;
   const OFFSCREEN_CHANNEL_TOKEN = generateSecureToken();
@@ -155,23 +152,14 @@ function createOffscreenComposerAdapter() {
   }
 
   async function isOffscreenDocumentCompatible() {
-    const fullUrl = buildFullOffscreenDocumentUrl();
-    if ('getContexts' in chrome.runtime) {
-      // documentUrls フィルタは完全一致なので、違うトークンで立ち上がった古い
-      // offscreen は match しない → false → 作り直しに進む。
-      const contexts = await chrome.runtime.getContexts({
-        contextTypes: ['OFFSCREEN_DOCUMENT'],
-        documentUrls: [fullUrl],
-      });
-      if (contexts.length === 0) {
-        return false;
-      }
-    } else {
-      const clientsList = await clients.matchAll();
-      const hasDocument = clientsList.some((client) => client.url === fullUrl);
-      if (!hasDocument) {
-        return false;
-      }
+    // documentUrls フィルタは完全一致なので、違うトークンで立ち上がった古い
+    // offscreen は match しない → false → 作り直しに進む。
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: ['OFFSCREEN_DOCUMENT'],
+      documentUrls: [buildFullOffscreenDocumentUrl()],
+    });
+    if (contexts.length === 0) {
+      return false;
     }
     return isCurrentOffscreenCompatible();
   }
@@ -179,8 +167,8 @@ function createOffscreenComposerAdapter() {
   async function createOffscreenDocument() {
     await chrome.offscreen.createDocument({
       url: buildOffscreenDocumentUrl(),
-      reasons: ['BLOBS', 'CLIPBOARD'],
-      justification: 'Compose screenshot images, save them, and copy them to the clipboard.',
+      reasons: ['BLOBS'],
+      justification: 'Compose screenshot images and prepare them as blobs.',
     });
     await waitForOffscreenDocumentReady();
   }
@@ -197,51 +185,29 @@ function createOffscreenComposerAdapter() {
     );
   }
 
-  async function ensureOffscreenDocument() {
+  // force = true は、互換に見える既存 document も閉じて作り直す。
+  async function ensureOffscreenDocument({ force = false } = {}) {
     // 同時呼び出しの二重生成を防ぐため、最初に creatingOffscreenDocumentPromise を
     // **同期的に** チェック→セットする。await を挟むと両 awaiter が null チェックを
     // 通過して chrome.offscreen.createDocument が 2 回呼ばれるレースになる。
     if (!creatingOffscreenDocumentPromise) {
       creatingOffscreenDocumentPromise = (async () => {
         try {
-          if (await isOffscreenDocumentCompatible()) {
+          if (!force && await isOffscreenDocumentCompatible()) {
             return;
           }
-          if ('closeDocument' in chrome.offscreen) {
-            try {
-              await chrome.offscreen.closeDocument();
-            } catch (error) {
-              if (!String(error?.message || '').includes('No document')) {
-                console.warn('EvidenceShot: failed to close offscreen document:', error.message);
-              }
+          try {
+            await chrome.offscreen.closeDocument();
+          } catch (error) {
+            // 閉じる対象がないのは正常。Chrome の文言は "No current offscreen document."。
+            if (!/No (current offscreen )?document/.test(String(error?.message || ''))) {
+              console.warn(`EvidenceShot: failed to ${force ? 'recreate' : 'close'} offscreen document:`, error.message);
             }
           }
           await createOffscreenDocument();
         } finally {
           // 完了後に null に戻すことで次回呼び出しが新規作成できるようにする。
           // await している awaiter は Promise の参照を持っているため、null 化しても解決は受け取れる。
-          creatingOffscreenDocumentPromise = null;
-        }
-      })();
-    }
-    await creatingOffscreenDocumentPromise;
-  }
-
-  async function recreateOffscreenDocument() {
-    if (!creatingOffscreenDocumentPromise) {
-      creatingOffscreenDocumentPromise = (async () => {
-        try {
-          if ('closeDocument' in chrome.offscreen) {
-            try {
-              await chrome.offscreen.closeDocument();
-            } catch (error) {
-              if (!String(error?.message || '').includes('No document')) {
-                console.warn('EvidenceShot: failed to recreate offscreen document:', error.message);
-              }
-            }
-          }
-          await createOffscreenDocument();
-        } finally {
           creatingOffscreenDocumentPromise = null;
         }
       })();
@@ -261,7 +227,7 @@ function createOffscreenComposerAdapter() {
       let result = await sendOffscreenMessageWithTimeout(request).catch(() => undefined);
       if (!result?.ok) {
         // offscreen 側が version mismatch / 死んでいる等で失敗していたら作り直してリトライ
-        await recreateOffscreenDocument();
+        await ensureOffscreenDocument({ force: true });
         result = await sendOffscreenMessageWithTimeout(request).catch(() => undefined);
       }
       return result || { ok: false };
@@ -328,10 +294,6 @@ function createOffscreenComposerAdapter() {
 // ロック粒度は (a) タブ単位 (b) 拡張機能全体 の 2 段階。
 const TAB_LOCK_PREFIX = 'evidenceshot-capture-tab-';
 const GLOBAL_LOCK_NAME = 'evidenceshot-capture-global';
-
-// 旧 chrome.storage.session 由来の幽霊データを起動時に一括クリア (旧実装からの migration)。
-// Firefox の background event page では session storage が無いケースがあるので optional chain。
-chrome.storage.session?.remove(CAPTURE_LOCK_KEY).catch(() => undefined);
 
 // navigator.locks.request の callback は「ロック保持中ずっと走る Promise」を返す形なので、
 // 取得時点で外側に release 関数を渡し、release 呼び出しで内部 Promise を解決して callback を抜ける。
@@ -420,8 +382,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   switch (message.type) {
     case MESSAGE_TYPES.CAPTURE_FROM_POPUP:
-      respondAsync(runCaptureWorkflowWithHistory(message.tabId), sendResponse);
+      respondAsync(
+        runCaptureWorkflowWithHistory(message.tabId, { settings: message.settings }),
+        sendResponse
+      );
       return true;
+    case MESSAGE_TYPES.GET_CAPTURE_STATE_FROM_POPUP:
+      respondAsync(getCaptureState(), sendResponse);
+      return true;
+    case MESSAGE_TYPES.CANCEL_CAPTURE_FROM_POPUP:
+      sendResponse({ ok: true, accepted: requestCaptureCancel(message.captureId) });
+      return undefined;
     case MESSAGE_TYPES.REVOKE_OBJECT_URL_FROM_POPUP:
       // Firefox 側 composer.revokeDownloadUrl は void 返り値 (sync) / Chrome adapter は Promise を返す。
       // Promise.resolve でラップして両モードに対応する。
@@ -491,7 +462,7 @@ async function captureActiveTabFromCommand(tabFromCommand) {
   // 旧設計では clipboard 完了まで一切のバッジを出さなかったため、
   // 「OK 表示前に Excel に切替えて HTML fallback に落ちる」UX 不具合があった (cxcx 計測で
   // 撮影完了→OK バッジまでに ~80ms 〜 ~580ms かかっていた)。
-  await showCaptureBadge(result?.ok ? (isCopyPending ? 'pending' : 'ok') : 'err');
+  await showCaptureBadge(getResultBadgeState(result, isCopyPending));
 
   if (isCopyPending) {
     // Firefox event page の寿命を clipboard URL の利用完了まで保持するため、ショートカット
@@ -500,10 +471,11 @@ async function captureActiveTabFromCommand(tabFromCommand) {
       await completePendingClipboardCopy(tab, result);
     } catch (error) {
       console.warn('EvidenceShot: clipboard delegate failed', error?.message);
-    } finally {
-      scheduleBadgeClear();
     }
-  } else {
+  }
+
+  // 保存できた・中止した結果だけは自動で消す。失敗は次の撮影か popup を開くまで残す。
+  if (['ok', 'cancelled'].includes(getResultBadgeState(result, false))) {
     scheduleBadgeClear();
   }
 
@@ -589,35 +561,83 @@ const BADGE_STYLE_BY_STATE = {
   pending: { text: 'OK', color: '#eab308' },
   // 撮影 + 保存 + コピー完了 (or コピー不要設定)。Excel への貼り付けで確実に PNG パス。
   ok: { text: 'OK', color: '#166534' },
-  // 撮影 + 保存は OK だがクリップボード書込失敗 (赤 ERR)。ファイルは保存済みなので
-  // ユーザーは手動で開ける。
-  'copy-failed': { text: 'ERR', color: '#b91c1c' },
+  // 撮影 + 保存は OK だがクリップボード書込失敗 (橙 OK!)。ファイルは保存済み。
+  'copy-failed': { text: 'OK!', color: '#c2410c' },
+  // 分割保存が途中で止まった (一部のファイルは保存済み)。
+  partial: { text: 'PART', color: '#c2410c' },
+  cancelled: { text: 'STOP', color: '#4b5563' },
   // 撮影自体が失敗 (赤 ERR)。
   err: { text: 'ERR', color: '#b91c1c' },
 };
 
+function getResultBadgeState(result, isCopyPending) {
+  if (result?.ok) {
+    if (isCopyPending) return 'pending';
+    return result.clipboardStatus === CLIPBOARD_STATUS.FAILED ? 'copy-failed' : 'ok';
+  }
+  if (result?.outcome === 'partial') return 'partial';
+  return result?.outcome === 'cancelled' ? 'cancelled' : 'err';
+}
+
+let badgeClearTimer = null;
+
 async function showCaptureBadge(state) {
+  // 前の撮影の消去予約が、今回の表示を消さないようにする。
+  clearTimeout(badgeClearTimer);
   const style = BADGE_STYLE_BY_STATE[state] || BADGE_STYLE_BY_STATE.err;
   await chrome.action.setBadgeBackgroundColor({ color: style.color });
   await chrome.action.setBadgeText({ text: style.text });
 }
 
 function scheduleBadgeClear() {
-  setTimeout(() => {
+  clearTimeout(badgeClearTimer);
+  badgeClearTimer = setTimeout(() => {
     chrome.action.setBadgeText({ text: '' }).catch(() => undefined);
   }, 2500);
 }
 
+// ===== 進行中の撮影の状態 =====
+// Web Lock を取得した撮影だけが設定し、履歴の追記後に消す。メモリだけに置くため、
+// Service Worker が停止すれば撮影ごと失われる。
+let activeCapture = null;
+const FOOTER_FIT_ORDER = ['full', 'shrunk', 'truncated', 'omitted'];
+
+async function getCaptureState() {
+  // 先に控える。null なら履歴の追記は終わっているので、続く読み取りに必ず含まれる。
+  const active = activeCapture ? { ...activeCapture } : null;
+  const latest = await runCaptureHistoryMutation(async () => (await readCaptureHistory()).at(-1) || null);
+  return { ok: true, active, latest };
+}
+
+// 即時には打ち切らず、撮影ループが await の区切りで確認して通常の復元経路へ進む。
+function requestCaptureCancel(captureId) {
+  if (!activeCapture || activeCapture.captureId !== captureId || !activeCapture.cancellable) {
+    return false;
+  }
+  activeCapture.cancelRequested = true;
+  return true;
+}
+
+function createCaptureCancelledError() {
+  const error = new Error(t('popupStatusCancelled', 'Capture was cancelled.'));
+  error.captureCancelled = true;
+  return error;
+}
+
+function getWorstFooterFit(current, next) {
+  return FOOTER_FIT_ORDER.indexOf(next) > FOOTER_FIT_ORDER.indexOf(current) ? next : current;
+}
+
 // 証跡ツールなので「撮影が失敗した事実」も永続ログに残す。
 // popup を閉じるとエラーメッセージが失われる問題を補完し、後から監査できるようにする。
-async function runCaptureWorkflowWithHistory(tabId) {
+async function runCaptureWorkflowWithHistory(tabId, { settings } = {}) {
   // 選択中の表示言語の読み込み前にエラー文言を作ると、ブラウザ標準の言語で出てしまう。
   await Localizer.ready;
   const startedAt = Date.now();
   const historyId = generateSecureToken(12);
   let result;
   try {
-    result = await runCaptureWorkflow(tabId);
+    result = await runCaptureWorkflow(tabId, { captureId: historyId, settings });
   } catch (error) {
     result = {
       ok: false,
@@ -625,14 +645,20 @@ async function runCaptureWorkflowWithHistory(tabId) {
     };
   }
   result.historyId = historyId;
+  result.outcome ||= result.ok ? 'saved' : 'failed';
+  result.finishedAt = Date.now();
   try {
     await appendCaptureHistory({
       historyId,
       at: startedAt,
+      finishedAt: result.finishedAt,
       ok: Boolean(result?.ok),
+      outcome: result.outcome,
       fileName: result?.fileName || null,
       savedAsFormat: result?.savedAsFormat || null,
       partCount: result?.partCount || null,
+      plannedPartCount: result?.plannedPartCount || null,
+      footerFit: result?.footerFit || null,
       downloadStatus: result?.downloadStatus || null,
       clipboardStatus: result?.clipboardStatus || null,
       clipboardError: result?.clipboardError || null,
@@ -640,8 +666,13 @@ async function runCaptureWorkflowWithHistory(tabId) {
       downloadIds: Array.isArray(result?.downloadIds) ? result.downloadIds : [],
       error: result?.ok ? null : String(result?.error || ''),
     });
-  } catch {
+  } catch (error) {
     // ログの書き込み失敗は撮影結果に影響させない
+    console.warn('EvidenceShot: capture history append failed', error?.message);
+  }
+  // 次の撮影がロックを取っていれば、その状態は消さない。
+  if (activeCapture?.captureId === historyId) {
+    activeCapture = null;
   }
   // SW context の perf marks を storage.local に flush。popup 経由・shortcut 経由両方の終端で
   // 呼ばれる。content / offscreen 側は各自の flush で書き出すので、ここでは SW 分のみ。
@@ -649,10 +680,14 @@ async function runCaptureWorkflowWithHistory(tabId) {
   return result;
 }
 
+async function readCaptureHistory() {
+  const stored = await chrome.storage.local.get(CAPTURE_HISTORY_KEY);
+  return Array.isArray(stored[CAPTURE_HISTORY_KEY]) ? stored[CAPTURE_HISTORY_KEY] : [];
+}
+
 async function appendCaptureHistory(entry) {
   return runCaptureHistoryMutation(async () => {
-    const stored = await chrome.storage.local.get(CAPTURE_HISTORY_KEY);
-    const existing = Array.isArray(stored[CAPTURE_HISTORY_KEY]) ? stored[CAPTURE_HISTORY_KEY] : [];
+    const existing = await readCaptureHistory();
     // slice(-N) で末尾 N 件を取り出す。push + splice(0, N) より中間配列が 1 つ少ない。
     const history = [...existing, entry].slice(-CAPTURE_HISTORY_MAX);
     await chrome.storage.local.set({ [CAPTURE_HISTORY_KEY]: history });
@@ -669,8 +704,7 @@ async function updateCaptureHistoryClipboardResult(historyId, clipboardStatus, c
   }
 
   return runCaptureHistoryMutation(async () => {
-    const stored = await chrome.storage.local.get(CAPTURE_HISTORY_KEY);
-    const existing = Array.isArray(stored[CAPTURE_HISTORY_KEY]) ? stored[CAPTURE_HISTORY_KEY] : [];
+    const existing = await readCaptureHistory();
     const targetIndex = existing.findIndex((entry) => entry?.historyId === historyId);
     if (targetIndex < 0) {
       return false;
@@ -695,9 +729,18 @@ function runCaptureHistoryMutation(operation) {
   return queued;
 }
 
-async function runCaptureWorkflow(tabId) {
-  // [PERF DEBUG] 計測ラベル付け。撮影完了→OK バッジまでの所要時間内訳を可視化する目的。
-  // 計測終了後は revert 予定。
+// content script / composer の応答が失敗なら、表示言語に合わせた文言の例外にする。
+function assertStepOk(result, fallbackKey, fallbackText) {
+  if (!result?.ok) {
+    throw new Error(normalizeUserMessage(result?.error, fallbackKey, fallbackText));
+  }
+}
+
+async function runCaptureWorkflow(
+  tabId,
+  { captureId = generateSecureToken(12), settings: requestedSettings } = {}
+) {
+  // 計測ラベル (perf-build/ でだけ記録される)。
   globalThis.EvidenceShotPerf?.mark('runCaptureWorkflow:start');
   if (!Number.isInteger(tabId) || tabId < 0) {
     globalThis.EvidenceShotPerf?.mark('runCaptureWorkflow:end');
@@ -739,16 +782,73 @@ async function runCaptureWorkflow(tabId) {
     };
   }
 
+  const capture = {
+    captureId,
+    tabId,
+    phase: 'preparing',
+    completedSlices: 0,
+    totalSlices: 0,
+    partIndex: 0,
+    partCount: 1,
+    cancellable: true,
+    cancelRequested: false,
+  };
+  activeCapture = capture;
+  const throwIfCancelled = () => {
+    if (capture.cancelRequested) {
+      throw createCaptureCancelledError();
+    }
+  };
+
   let sessionId = null;
   let sessionSecret = null;
   let composerSessionStarted = false;
   let targetTabActivityGuard = null;
+  // 途中で止まっても保存済みのファイルを結果へ残せるよう、try の外で持つ。
+  const downloadedFiles = [];
+  const downloadIds = [];
+  let tiles = [];
+  let savedAsFormat = null;
+  let footerFit = null;
+
+  const buildCaptureFailure = (error) => {
+    const savedCount = downloadedFiles.length;
+    let outcome = error?.captureCancelled ? 'cancelled' : 'failed';
+    if (savedCount > 0) {
+      outcome = 'partial';
+    }
+    return {
+      ok: false,
+      outcome,
+      error: normalizeUserMessage(error?.message, 'errCaptureFailed', 'Capture failed.'),
+      plannedPartCount: tiles.length || null,
+      footerFit,
+      ...(savedCount > 0 && {
+        fileName: downloadedFiles[0],
+        savedAsFormat,
+        partCount: savedCount,
+        downloadStatus: 'complete',
+        downloadId: downloadIds[0] ?? null,
+        downloadIds,
+      }),
+    };
+  };
 
   try {
     targetTabActivityGuard = createTargetTabActivityGuard(tabId, tab.windowId);
     await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
 
-    const settings = await Shared.loadSettings();
+    let settings;
+    if (requestedSettings) {
+      settings = Shared.normalizeSettings(requestedSettings);
+    } else {
+      try {
+        settings = await Shared.loadSettings();
+      } catch (error) {
+        console.warn('EvidenceShot: failed to load settings', error?.message);
+        throw new Error(t('errSettingsLoadFailed', 'Could not load your settings.'));
+      }
+    }
     // sessionId の予測可能性を避けるため Math.random ではなく CSPRNG を用いる。
     sessionId = `capture-${Date.now()}-${generateSecureToken(8)}`;
     sessionSecret = generateSecureToken();
@@ -760,6 +860,7 @@ async function runCaptureWorkflow(tabId) {
       ensureContentScriptOnTab(tabId),
       composer.warmup?.(),
     ]);
+    throwIfCancelled();
 
     const prepareResult = await chrome.tabs.sendMessage(tabId, {
       type: MESSAGE_TYPES.CAPTURE_PREPARE_V2,
@@ -769,27 +870,19 @@ async function runCaptureWorkflow(tabId) {
       },
     });
 
-    if (!prepareResult?.ok) {
-      return {
-        ok: false,
-        error: normalizeUserMessage(
-          prepareResult?.error,
-          'errCapturePrepareFailed',
-          'Failed to prepare capture.'
-        ),
-      };
-    }
+    throwIfCancelled();
+    assertStepOk(prepareResult, 'errCapturePrepareFailed', 'Failed to prepare capture.');
 
     const plan = prepareResult.plan;
     if (getCapturePageIdentity(plan?.url) !== capturePageIdentity) {
       throw createCapturePageChangedError();
     }
-    const tiles = Array.isArray(plan.tiles) && plan.tiles.length > 0
+    tiles = Array.isArray(plan.tiles) && plan.tiles.length > 0
       ? plan.tiles
       : [{ index: 0, startIndex: 0, endIndex: plan.positions.length - 1, startY: 0, cssHeight: plan.canvasHeight }];
+    capture.totalSlices = plan.positions.length;
+    capture.partCount = tiles.length;
 
-    const downloadedFiles = [];
-    const downloadIds = [];
     let clipboardStatus = settings.copyToClipboard
       ? (tiles.length === 1 ? CLIPBOARD_STATUS.PENDING : CLIPBOARD_STATUS.SKIPPED_MULTIPART)
       : CLIPBOARD_STATUS.DISABLED;
@@ -801,7 +894,10 @@ async function runCaptureWorkflow(tabId) {
     let lastCapturedAt = 0;
     let lastCapture = null;
 
-    for (const tile of tiles) {
+    for (const [tileIndex, tile] of tiles.entries()) {
+      throwIfCancelled();
+      capture.phase = 'capturing';
+      capture.partIndex = tileIndex;
       const tilePlan = {
         ...plan,
         canvasHeight: tile.cssHeight,
@@ -824,16 +920,7 @@ async function runCaptureWorkflow(tabId) {
         extensionVersion: chrome.runtime.getManifest().version,
       });
       globalThis.EvidenceShotPerf?.mark('composer.begin:end');
-      if (!beginResult?.ok) {
-        return {
-          ok: false,
-          error: normalizeUserMessage(
-            beginResult?.error,
-            'errSavePrepareFailed',
-            'Failed to prepare save processing.'
-          ),
-        };
-      }
+      assertStepOk(beginResult, 'errSavePrepareFailed', 'Failed to prepare save processing.');
       composerSessionStarted = true;
 
       let slicesAdded = 0;
@@ -842,12 +929,20 @@ async function runCaptureWorkflow(tabId) {
       // に進める。drawImage の順序保証のため、次の addSlice 発火直前で前の Promise を await して
       // 順序を維持する。中ページ (~11 slices) で合計 1-2 秒の wall time 削減効果。
       let pendingAddSlice = null;
+      const settlePendingAddSlice = async () => {
+        if (!pendingAddSlice) {
+          return;
+        }
+        const addResult = await pendingAddSlice;
+        pendingAddSlice = null;
+        assertStepOk(addResult, 'errCaptureSliceTransferFailed', 'Failed to transfer captured slice data.');
+      };
 
       for (let idx = tile.startIndex; idx <= tile.endIndex; idx += 1) {
-        let activeCapture;
+        let slice;
 
         if (lastCapture && lastCapture.index === idx) {
-          activeCapture = lastCapture;
+          slice = lastCapture;
         } else {
           // captureVisibleTab の呼出間隔待ちは、content 側が scroll / layout settle と
           // 環境照合を終える前に消化する。settle 後に長く待つと、その間の遅延描画や
@@ -858,6 +953,7 @@ async function runCaptureWorkflow(tabId) {
           if (waitForRateLimit > 0) {
             await Shared.sleep(waitForRateLimit);
           }
+          throwIfCancelled();
 
           await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
 
@@ -865,16 +961,9 @@ async function runCaptureWorkflow(tabId) {
             type: MESSAGE_TYPES.CAPTURE_STEP_V2,
             payload: { sessionId, index: idx },
           });
+          throwIfCancelled();
 
-          if (!stepResult?.ok) {
-            throw new Error(
-              normalizeUserMessage(
-                stepResult?.error,
-                'errCaptureStepAdjustFailed',
-                'Failed to adjust scroll position.'
-              )
-            );
-          }
+          assertStepOk(stepResult, 'errCaptureStepAdjustFailed', 'Failed to adjust scroll position.');
 
           // captureVisibleTab は window 内の「現在の active tab」しか指定できない。
           // 前後の状態照合に加え、往復切替も activity guard が失効として保持する。
@@ -890,56 +979,34 @@ async function runCaptureWorkflow(tabId) {
           }
           lastCapturedAt = Date.now();
           await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
+          throwIfCancelled();
+          capture.completedSlices = Math.max(capture.completedSlices, idx + 1);
 
-          activeCapture = {
+          slice = {
             index: idx,
             scrollY: stepResult.scrollY,
             dataUrl,
           };
-          lastCapture = activeCapture;
+          lastCapture = slice;
         }
 
         // 前 slice の add (offscreen 側 drawImage) 完了を待ってから今 slice を投げる。
         // 順序保証必須 (offscreen の Canvas drawImage は順序依存)。
-        if (pendingAddSlice) {
-          const prevResult = await pendingAddSlice;
-          pendingAddSlice = null;
-          if (!prevResult?.ok) {
-            throw new Error(
-              normalizeUserMessage(
-                prevResult?.error,
-                'errCaptureSliceTransferFailed',
-                'Failed to transfer captured slice data.'
-              )
-            );
-          }
-        }
+        await settlePendingAddSlice();
 
         // 今 slice の addSlice を fire-and-forget で発火 → 次の captureVisibleTab と並列に進む。
         // catch で reject を握って Promise.resolve に正規化することで、await 側で例外でなく
         // { ok: false } として受けられるようにする (= 既存のエラー処理経路と整合)。
         pendingAddSlice = composer.addSlice(sessionId, sessionSecret, {
           index: idx,
-          scrollY: activeCapture.scrollY - tile.startY,
-          dataUrl: activeCapture.dataUrl,
+          scrollY: slice.scrollY - tile.startY,
+          dataUrl: slice.dataUrl,
         }).catch((error) => ({ ok: false, error: error?.message }));
         slicesAdded += 1;
       }
 
       // ループ終了後、最後の addSlice 完了を待つ (finalize 前に必須)。
-      if (pendingAddSlice) {
-        const lastResult = await pendingAddSlice;
-        pendingAddSlice = null;
-        if (!lastResult?.ok) {
-          throw new Error(
-            normalizeUserMessage(
-              lastResult?.error,
-              'errCaptureSliceTransferFailed',
-              'Failed to transfer captured slice data.'
-            )
-          );
-        }
-      }
+      await settlePendingAddSlice();
 
       if (slicesAdded === 0) {
         await composer.abort(sessionId, sessionSecret);
@@ -949,14 +1016,20 @@ async function runCaptureWorkflow(tabId) {
 
       // 遅延して届いた onActivated も finalize 前に拾い、不正なスライスを保存しない。
       await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
+      // 確認と phase の切替は同じ同期区間で行う。最後のファイルの保存は中止できない。
+      throwIfCancelled();
+      capture.phase = 'saving';
+      capture.cancellable = tileIndex < tiles.length - 1;
       globalThis.EvidenceShotPerf?.mark('finalizeComposerCaptureSession:start');
       const finalizeResult = await finalizeComposerCaptureSession(sessionId, sessionSecret);
       globalThis.EvidenceShotPerf?.mark('finalizeComposerCaptureSession:end');
       if (!finalizeResult.ok) {
-        return finalizeResult;
+        throw new Error(finalizeResult.error);
       }
       composerSessionStarted = false;
       downloadedFiles.push(finalizeResult.fileName);
+      savedAsFormat = finalizeResult.savedAsFormat || settings.format;
+      footerFit = getWorstFooterFit(footerFit, finalizeResult.footerFit ?? null);
       // 分割時は全体のコピー省略理由を、各タイルの無効状態で上書きしない。
       if (tiles.length === 1 && finalizeResult.clipboardStatus) {
         clipboardStatus = finalizeResult.clipboardStatus;
@@ -972,17 +1045,17 @@ async function runCaptureWorkflow(tabId) {
     }
 
     if (downloadedFiles.length === 0) {
-      return {
-        ok: false,
-        error: t('errCaptureFailed', 'Capture failed.'),
-      };
+      throw new Error(t('errCaptureFailed', 'Capture failed.'));
     }
 
     return {
       ok: true,
+      outcome: 'saved',
       fileName: downloadedFiles[0],
       savedAsFormat: settings.format,
       partCount: downloadedFiles.length,
+      plannedPartCount: tiles.length,
+      footerFit,
       downloadStatus: 'complete',
       clipboardStatus,
       clipboardError,
@@ -994,12 +1067,13 @@ async function runCaptureWorkflow(tabId) {
   } catch (error) {
     // 失敗の真因を コンソールに必ず残す。normalizeUserMessage が英語エラーを
     // 「撮影に失敗しました。」へ畳み込むため、ここで握りつぶすと UI から原因追跡できなくなる。
-    console.error('EvidenceShot: capture workflow failed', error);
-    return {
-      ok: false,
-      error: normalizeUserMessage(error?.message, 'errCaptureFailed', 'Capture failed.'),
-    };
+    if (!error?.captureCancelled) {
+      console.error('EvidenceShot: capture workflow failed', error);
+    }
+    return buildCaptureFailure(error);
   } finally {
+    capture.phase = 'restoring';
+    capture.cancellable = false;
     targetTabActivityGuard?.dispose();
 
     if (composerSessionStarted && sessionId && sessionSecret) {
@@ -1076,6 +1150,7 @@ async function finalizeComposerCaptureSession(sessionId, sessionSecret) {
     fileName: result.fileName,
     savedAsFormat: result.savedAsFormat,
     downloadStatus: 'complete',
+    footerFit: result.footerFit ?? null,
     clipboardStatus: result.clipboardStatus || CLIPBOARD_STATUS.DISABLED,
     clipboardError: result.clipboardError || null,
     clipboardObjectUrl: result.clipboardObjectUrl || null,
@@ -1115,12 +1190,7 @@ async function ensureContentScriptOnTab(tabId) {
     //   "Missing host permission for the tab"
     // これらを normalizeUserMessage に通すと「撮影に失敗しました。」に丸められて
     // 真因が伝わらないため、ここで http/https 制限文言に統一して投げ直す。
-    const msg = String(error?.message || '');
-    if (
-      msg.includes('cannot be scripted') ||
-      msg.includes('Cannot access') ||
-      msg.includes('Missing host permission')
-    ) {
+    if (Shared.isInjectionDeniedError(error)) {
       throw new Error(t(
         'errPageNotCapturable',
         'This page cannot be captured. Please try on an http/https page.'

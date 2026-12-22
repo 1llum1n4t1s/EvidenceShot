@@ -16,7 +16,7 @@ Used to capture the currently active tab when the user explicitly starts a captu
 
 ### storage
 
-Used to save local extension settings such as image format, timestamp options, timestamp size, capture mode, and footer text\.
+Used to save local extension settings such as image format, timestamp options, timestamp size, capture mode, and footer text\. It also keeps a history of the last 50 captures on your device (time, result, file name, format, page count, download IDs, clipboard result, and failure message). The history is not sent anywhere. File names can contain the site's host name.
 
 ### scripting
 
@@ -59,6 +59,8 @@ Only when you press "Contact support" in the settings popup and submit the form 
 - Browser type and version, OS type and version, and CPU architecture (used to investigate issues and respond to inquiries; on Firefox, only if you allow it)
 
 On first use, the six-digit code delivered by email is sent to Kagayoi Support to verify you. After verification, Kagayoi Support stores the inquiry and replies so that you and support staff can access them. Your captures, the content of pages you browse, and your capture settings are never sent.
+
+So that your input survives the popup closing while you check your email for the code, the unsent form (name, email address, category, subject, and message), the verified email address or the one a code was requested for, the request time, and a key that prevents duplicate submissions are kept temporarily in the browser's `storage.session` (in memory). Saving the draft sends nothing anywhere. The draft is removed when the inquiry is sent successfully, when the name, email, subject, and message fields are all cleared, when the form is opened while verified as a different account than when it was saved, or when the browser is closed or the extension is reloaded. The verification code and authentication token are not part of the draft.
 
 ## Chrome Web Store Limited Use requirements
 

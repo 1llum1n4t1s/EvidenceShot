@@ -1,7 +1,8 @@
 // EvidenceShot Performance Collector
-// 撮影フローの各 phase の所要時間を chrome.storage.local に蓄積する debug 用ロガー。
+// 撮影フローの各 phase の所要時間を chrome.storage.local に蓄積する計測用ロガー。
+// 配信物では無効 (ENABLED = false) で何も記録せず、scripts/build-perf.js が作る perf-build/ でだけ有効になる。
 // cxcx などの自動計測ツールが拡張機能 storage から完了後に読み出せるよう、
-// chrome.storage.local の `_es_perf` キーに最新 N 回分のセッションを保存する。
+// chrome.storage.local の `_es_perf_<context>` キーに最新 N 回分のセッションを保存する。
 //
 // 使い方:
 //   const perf = globalThis.EvidenceShotPerf;
@@ -17,6 +18,8 @@
     return;
   }
 
+  // 有効化の印。scripts/build-perf.js が perf-build/ 側の複製だけを true に置き換える (行の形を変えない)。
+  const ENABLED = false;
   const MAX_SESSIONS = 10; // 最新 10 セッション分のみ保持 (容量保護)
   const marks = [];
 
@@ -45,6 +48,8 @@
   const STORAGE_KEY = '_es_perf_' + ctx;
 
   function mark(name) {
+    // 無効時は marks が常に空になり、flush / drainMarks / ingestMarks も何もしないのと同じになる。
+    if (!ENABLED) return;
     // performance.now() は context ごとに origin が異なる (SW context と offscreen context が
     // 別 epoch) ため、複数 context を時系列で比較するには Date.now() (Unix epoch ms) を使う。
     // 高精度な時刻計測は不要 (撮影 phase はミリ秒オーダー = Date.now() の分解能で十分)。
@@ -82,7 +87,7 @@
   // 外部から marks をマージする (他 context から渡された marks を自 context の perf log として
   // 取り込むため)。flush 時にまとめて storage に書く。
   function ingestMarks(externalMarks, prefix) {
-    if (!Array.isArray(externalMarks)) return;
+    if (!ENABLED || !Array.isArray(externalMarks)) return;
     const pfx = typeof prefix === 'string' && prefix ? prefix + '.' : '';
     for (const m of externalMarks) {
       if (m && typeof m.name === 'string' && typeof m.t === 'number') {
