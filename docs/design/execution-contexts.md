@@ -19,4 +19,4 @@ Chrome の `manifest.json` は `background.service_worker` と `offscreen` permi
 
 計測専用の `scripts/build-perf.js` は `perf-build/` へ別成果物を生成し、自動計測でのタブ情報取得とスクリプト注入のため `tabs` permission と `<all_urls>` host permission を追加します。配信用 manifest の最小権限は維持し、計測時だけ権限を広げる構成です。
 
-問い合わせ UI だけが `https://support.kagayoi.com/*` の host permission を使い、利用者が入力したメールアドレス、確認コード、問い合わせ内容を API へ送ります。撮影画像、撮影履歴、証跡メタデータはこの問い合わせ経路へ渡しません。Firefox 用 manifest は、この問い合わせ機能に対応する個人識別情報、認証情報、個人間通信の収集区分を Gecko 設定へ明示します。
+問い合わせ UI だけが `https://support.kagayoi.com/*` の host permission を使い、利用者が入力したメールアドレス、確認コード、問い合わせ内容を API へ送ります。チケットには不具合調査用にブラウザと OS の種類・版、CPU アーキテクチャも添付し、送信前にフォームへ表示します。撮影画像、撮影履歴、証跡メタデータはこの問い合わせ経路へ渡しません。Firefox 用 manifest は、この問い合わせ機能に対応する個人識別情報、認証情報、個人間通信の収集区分を Gecko 設定の必須項目に、環境情報の `technicalAndInteraction` を任意項目に明示します。任意にしているため、利用者が拒否した場合は環境情報を付けずに問い合わせを送ります。
