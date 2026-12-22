@@ -115,6 +115,7 @@ jobs:
         run: bun --bun run build:firefox
 
       - name: web-ext lint（Firefox 成果物）
+        id: verify
         run: bun --bun run web-ext lint --source-dir firefox-build
 
       - name: ZIP パッケージを作成
@@ -134,18 +135,10 @@ jobs:
           pwsh -NoProfile -File scripts/Test-PublishCws.ps1 -WorkDirectory "$RUNNER_TEMP/cws-publisher-tests"
           pwsh -NoProfile -File scripts/Publish-Cws.ps1 -Archive "evidence-shot.zip" -Stage Upload
 
-      - name: Firefox 用ビルドディレクトリを生成
-        # Chrome step が失敗 (同 version 再 upload 等) しても Firefox AMO は独立して
-        # 実行する必要があるので、success() に加え failure() の場合も実行する
-        # (cancelled 時は skip)。
-        if: ${{ success() || failure() }}
-        run: |
-          bun scripts/build-firefox.js
-          echo "📦 Firefox source dir contents:"
-          ls -la firefox-build
-
       - name: Firefox AMO に submission API でアップロード
-        if: ${{ success() || failure() }}
+        # Chrome step が失敗 (同 version 再 upload 等) しても Firefox AMO は独立して実行する。
+        # ただし、テストと lint (id: verify) を通った firefox-build だけを提出する (cancelled 時は skip)。
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
