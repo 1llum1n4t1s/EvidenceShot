@@ -7,7 +7,7 @@
 1. **バージョン同期 (3 ファイル)**: `manifest.json` / `package.json` / `README.md` を必ず揃える。揃え忘れると CI の検証ステップで `package.json` と `manifest.json` の不一致で弾かれる。依存の lockfile は Bun の正本 (`bun.lock`)。CI は `bun run deps --ignore-scripts` でインストールするため、`package.json` を変更したら `bun install` で `bun.lock` を更新してコミットする (lockfile 不整合だと frozen install が落ちる)
 2. **タグ `vx.y.z` = manifest バージョン**: CI (`.github/workflows/publish.yml`) の検証ステップで、タグの形・軽量タグ・`main` の祖先と manifest の版の一致を確認する
 3. main にコミット → push → 同じ commit に軽量タグ `vx.y.z` を付けて、そのタグだけを push（`git push origin vx.y.z`。`git push --tags` は使わない）
-4. **版タグ `v<x.y.z>` の push が CI トリガー**: ZIP ビルド → Chrome Web Store への下書きアップロード (審査への申請は `cws-submit.yml` を手動実行) と Firefox AMO listed submission。AMO は `--approval-timeout 0` で承認待ちを省くため、CI 成功とストア承認・公開を区別して確認する
+4. **版タグ `v<x.y.z>` の push が CI トリガー**: ZIP ビルド → Chrome Web Store への下書きアップロード (審査への申請は `cws-submit.yml` を手動実行) と Firefox AMO listed submission。AMO は `scripts/Publish-Amo.ps1` が提出の受付応答までを確認し、審査は待たないため、CI 成功とストア承認・公開を区別して確認する
 5. **新権限を追加した版は CWS Developer Dashboard の「Privacy practices」タブを再記入する**: 記入し忘れると `400 Publish condition not met` で公開拒否される
 
 CI で必要な GitHub Secrets:

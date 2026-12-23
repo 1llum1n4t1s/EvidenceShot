@@ -20,7 +20,8 @@
   // 15 → 16: scroll-snap 等で計画位置からずれたスライスを成功扱いせず中止する。
   // 16 → 17: 全モードで水平・垂直の計画位置を照合し、1スライス単位の分割を許可する。
   // 17 → 18: コピー処理の計測の重複終了を除き、撮影セッションの未読項目を削除する。
-  const CONTROLLER_VERSION = 18;
+  // 18 → 19: 冗長な状態と計画の未読項目を削除し、撮影準備の失敗原文をコンソールへ残す。
+  const CONTROLLER_VERSION = 19;
 
   const previousController = globalThis[CONTROLLER_KEY];
   previousController?.dispose?.();
@@ -124,6 +125,7 @@
       return { ok: true, plan };
     } catch (error) {
       restoreCaptureState(sessionId);
+      console.error('EvidenceShot: capture prepare failed', error);
       return {
         ok: false,
         error: normalizeUserMessage(
@@ -292,12 +294,10 @@
   async function copyClipboardFromUrl(url) {
     // 計測ラベル (perf-build/ でだけ記録される)。fetch と clipboard.write の内訳を見る。
     globalThis.EvidenceShotPerf?.mark('content.copyClipboardFromUrl:start');
-    if (!Shared.isExtensionObjectUrl(url)) {
-      globalThis.EvidenceShotPerf?.mark('content.copyClipboardFromUrl:end');
-      try { await globalThis.EvidenceShotPerf?.flush('shortcut-capture'); } catch { /* no-op */ }
-      return { ok: false, error: t('errClipboardWriteFailed', 'Failed to copy to clipboard.') };
-    }
     try {
+      if (!Shared.isExtensionObjectUrl(url)) {
+        return { ok: false, error: t('errClipboardWriteFailed', 'Failed to copy to clipboard.') };
+      }
       globalThis.EvidenceShotPerf?.mark('content.fetch_blob:start');
       const response = await fetch(url);
       if (!response.ok) {
@@ -521,25 +521,21 @@
         positions.push(scrollY);
       }
 
-      if (positions.length === 0 || positions[positions.length - 1] !== maxScrollY) {
+      if (positions[positions.length - 1] !== maxScrollY) {
         positions.push(maxScrollY);
       }
     } else {
       positions.push(window.scrollY);
     }
 
-    const uniquePositions = positions.filter(
-      (value, positionIndex) => positionIndex === 0 || value !== positions[positionIndex - 1]
-    );
-
     const tiles = scrollingMode
-      ? buildTilePartition(uniquePositions, stride, viewportHeight, pageHeight, maxTileCssHeight)
+      ? buildTilePartition(positions, stride, viewportHeight, pageHeight, maxTileCssHeight)
       : [{ index: 0, startIndex: 0, endIndex: 0, startY: 0, cssHeight: cropRect.height }];
 
     return {
       captureMode: cropRect.resolvedMode,
       scrollingMode,
-      positions: uniquePositions,
+      positions,
       tiles,
       viewportWidth,
       viewportHeight,
@@ -552,15 +548,10 @@
       cropWidth: cropRect.width,
       cropHeight: cropRect.height,
       url: location.href,
-      title: document.title,
     };
   }
 
   function buildTilePartition(positions, stride, viewportHeight, pageHeight, maxTileCssHeight) {
-    if (positions.length === 0) {
-      return [];
-    }
-
     const maxPositionsPerTile = Math.max(
       1,
       Math.floor((maxTileCssHeight - viewportHeight) / stride) + 1
@@ -593,8 +584,7 @@
   }
 
   function detectMainColumnCropRect(viewportWidth, viewportHeight) {
-    const candidates = [];
-    const seenElements = new Set();
+    let bestCandidate = null;
     const selectorCandidates = [
       'main',
       '[role="main"]',
@@ -614,7 +604,6 @@
       semanticCandidateCount += 1;
     }
 
-    let bestCandidate = getBestCandidate();
     if (!bestCandidate) {
       const walker = document.createTreeWalker(
         document.body || document.documentElement,
@@ -628,8 +617,6 @@
         currentNode = walker.nextNode();
         scannedNodes += 1;
       }
-
-      bestCandidate = getBestCandidate();
     }
 
     if (!bestCandidate) {
@@ -652,23 +639,10 @@
       resolvedMode: 'mainColumn',
     };
 
-    function getBestCandidate() {
-      // 最高スコアの 1 件だけ必要。破壊的 sort (O(n log n)) ではなく
-      // reduce で線形 (O(n)) に探す。
-      let best = null;
-      for (const candidate of candidates) {
-        if (!best || candidate.score > best.score) {
-          best = candidate;
-        }
-      }
-      return best;
-    }
-
     function pushCandidate(element) {
-      if (!(element instanceof Element) || seenElements.has(element)) {
+      if (!(element instanceof Element)) {
         return;
       }
-      seenElements.add(element);
 
       const rect = element.getBoundingClientRect();
       if (rect.width < 280 || rect.height < 120) {
@@ -704,8 +678,9 @@
         semanticBoost -
         centerOffset * 1.35;
 
-      if (score > 0) {
-        candidates.push({ rect, score });
+      // 同点は先に見つけた候補を残す。
+      if (score > 0 && (!bestCandidate || score > bestCandidate.score)) {
+        bestCandidate = { rect, score };
       }
     }
   }
@@ -728,18 +703,14 @@
       return fixedElements;
     }
 
-    const seenShadowRoots = new WeakSet();
     const scanState = { count: 0 };
-    walkRootForFixedElements(document.body, fixedElements, seenShadowRoots, scanState);
+    walkRootForFixedElements(document.body, fixedElements, scanState);
     return fixedElements;
   }
 
   // open mode の Shadow Root も走査するための再帰ヘルパー。
   // closed mode の Shadow Root は element.shadowRoot が null なので透過 (退避不能 = 既知の制約)。
-  function walkRootForFixedElements(root, fixedElements, seenShadowRoots, scanState) {
-    if (!root) {
-      return;
-    }
+  function walkRootForFixedElements(root, fixedElements, scanState) {
     const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_ELEMENT);
     let currentNode = walker.nextNode();
     while (
@@ -769,15 +740,8 @@
       // open Shadow Root に入っていく (Web Components / LWC / Stencil 対応)。
       // shadowRoot が null = closed mode または非カスタム要素 → スキップ。
       const shadow = currentNode.shadowRoot;
-      if (shadow && !seenShadowRoots.has(shadow)) {
-        seenShadowRoots.add(shadow);
-        walkRootForFixedElements(shadow, fixedElements, seenShadowRoots, scanState);
-        if (
-          scanState.count >= MAX_FIXED_SCAN_NODES ||
-          fixedElements.length >= MAX_FIXED_ELEMENTS
-        ) {
-          return;
-        }
+      if (shadow) {
+        walkRootForFixedElements(shadow, fixedElements, scanState);
       }
 
       currentNode = walker.nextNode();

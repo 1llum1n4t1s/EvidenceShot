@@ -2,7 +2,6 @@
 
 ## 1. 基本情報
 - 拡張機能名: `EvidenceShot`
-- バージョン: `1.0.22`
 - カテゴリ候補: `Developer Tools` または `Productivity`
 - 言語: `日本語 (ja-JP)`
 
@@ -40,5 +39,5 @@
 ## 8. 最終チェック
 - [ ] プライバシーポリシーURLが公開済み
 - [ ] ストア説明が最新仕様と一致（WEBP、capture mode、footer text、問い合わせ導線）
-- [ ] スクリーンショット5枚以上をアップロード
+- [ ] スクリーンショット4枚をアップロード
 - [ ] 権限説明（`webstore/privacy-practices.ja.txt`）が manifest と一致

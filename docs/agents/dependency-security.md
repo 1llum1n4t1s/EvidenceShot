@@ -6,6 +6,8 @@
 
 ローカルでは `bun audit` でlock全体を監査できる。通常のDependabot更新PRは維持し、Dependency validationで検証する。
 
-依存の安全性は `bun --bun run test:dependencies` で実際の web-ext → addons-linter が使う deepmerge を検証する。CVE-2026-93753（GHSA-gcqx-w48m-w2h4）は公式修正版が未公開のため、`patches/deepmerge@4.3.1.patch` で own データ属性として書き込み、戻り値の prototype 汚染を防ぐ暫定対応を行う。公式修正版が出たらパッチを置換する。版に基づく `bun audit` の deepmerge 警告は残るため、監査成功とは扱わない。minimatch は 11.0.4 以降、関連する multimatch は 8 系へ固定し、ESLint の eslintrc / config-array へ ESM named import 互換パッチを適用する。Windows の秘密ファイル・依存・成果物の除外には FileFilter の windowsPathsNoEscape 指定が必要で、web-ext 10.9.0 以降は本体が指定するため web-ext へのパッチは当てない。node-forge は公式修正版 1.4.5 を使用する。
+`bun --bun run test:dependencies` は、override とパッチを当てた依存が web-ext から解決される組合せで動くことを検証する。minimatch は 11.0.8 以降へ固定し、ESLint の eslintrc / config-array へ ESM named import 互換パッチを適用する。multimatch は web-ext が 8.0.0 を固定するため override しない。Windows の秘密ファイル・依存・成果物の除外には FileFilter の windowsPathsNoEscape 指定が必要で、web-ext 10.9.0 以降は本体が指定するため web-ext へのパッチは当てない。node-forge は公式修正版 1.4.5 を使用する。
 
-推移的依存の脆弱性は `overrides` で解消する。`cross-spawn` 7.1.2 以降、`semver` 7.8.6 以降、minimatch 11.0.8 以降を固定する。`css-what` 8.x と `parse5` 8.x は addons-linter の cheerio 1.2.0 が宣言する範囲を超える major で、親が追従したら override を外す。
+`bun audit` には domutils 3.2.2 の警告が残る。addons-linter の cheerio 1.2.0 経由で入る開発用の依存で、修正版の domutils 4 系へ override すると `web-ext lint` が動かないため、親の追従を待つ。
+
+推移的依存の脆弱性は `overrides` で解消する。`cross-spawn` 7.1.2 以降、`semver` 7.8.6 以降を固定する。`css-what` 8.x と `parse5` 8.x は addons-linter の cheerio 1.2.0 が宣言する範囲を超える major で、親が追従したら override を外す。

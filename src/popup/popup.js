@@ -60,7 +60,7 @@
     uiLanguage: byId('uiLanguage'),
   };
 
-  let settings = Shared.cloneDefaultSettings();
+  let settings = Shared.normalizeSettings();
   // 読み込めていない間は、画面の既定値で利用者の設定を上書き保存しない。
   let settingsReady = false;
   let settingsLoading = true;
@@ -73,6 +73,7 @@
   let typingTimer = null;
 
   bootstrap().catch((error) => {
+    console.error('EvidenceShot: popup init failed', error);
     showError(normalizeUserMessage(error?.message, 'popupStatusInitFailed', 'Initialization failed.'));
   });
 
@@ -246,6 +247,7 @@
       }
       window.close();
     } catch (error) {
+      console.error('EvidenceShot: open shortcut settings failed', error);
       showError(
         normalizeUserMessage(error?.message, 'errOpenShortcutSettingsFailed', 'Could not open the shortcut settings page.')
       );
@@ -599,33 +601,24 @@
         updateCaptureButton();
       }
 
-      // クリップボード書込は popup 自身で行う。offscreen / content script では
-      // document.hasFocus() が常に false で navigator.clipboard.write が
+      // クリップボード書込は popup 自身で行う。offscreen と、popup に focus を奪われた
+      // content script では document.hasFocus() が false で navigator.clipboard.write が
       // 「Document is not focused.」で必ず失敗するため、user activation を保持する
       // popup context へ書込を一本化している。
       if (result?.clipboardObjectUrl) {
         const clipboardObjectUrl = result.clipboardObjectUrl;
-        try {
-          const writeResult = await writeClipboardFromUrl(clipboardObjectUrl);
-          result.clipboardStatus = writeResult.ok ? CLIPBOARD_STATUS.COPIED : CLIPBOARD_STATUS.FAILED;
-          result.clipboardError = writeResult.error || null;
-        } catch (error) {
-          result.clipboardStatus = CLIPBOARD_STATUS.FAILED;
-          result.clipboardError = normalizeUserMessage(
-            error?.message,
-            'errClipboardWriteFailed',
-            'Failed to copy to clipboard.'
-          );
-        } finally {
-          // 成否に関わらず blob URL は不要。offscreen 側の 60 秒タイマーは保険にする。
-          result.clipboardObjectUrl = null;
-          await revokeOffscreenObjectUrl(clipboardObjectUrl);
-        }
+        const writeResult = await writeClipboardFromUrl(clipboardObjectUrl);
+        result.clipboardStatus = writeResult.ok ? CLIPBOARD_STATUS.COPIED : CLIPBOARD_STATUS.FAILED;
+        result.clipboardError = writeResult.error || null;
+        // 成否に関わらず blob URL は不要。offscreen 側の 60 秒タイマーは保険にする。
+        result.clipboardObjectUrl = null;
+        await revokeOffscreenObjectUrl(clipboardObjectUrl);
         await updateCaptureHistoryClipboardResult(result);
       }
 
       showResult(result);
     } catch (error) {
+      console.error('EvidenceShot: capture request failed', error);
       showError(normalizeUserMessage(error?.message, 'popupStatusCaptureFailed', 'Capture failed.'));
     } finally {
       session.settled = true;

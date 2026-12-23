@@ -163,7 +163,6 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
 .field input[type="text"]:disabled { opacity: 0.55; cursor: not-allowed; background-color: var(--surface-soft); }
 /* 欄の直下に置く補足。欄側の下余白を詰めて、次の欄との間を保つ。 */
 .field-note { margin: -4px 0 12px; overflow-wrap: anywhere; }
-.field-note[hidden] { display: none; }
 
 /* キーボード操作時の位置は、影ではなく明確な輪郭で示す。 */
 .field select:focus-visible,
@@ -262,16 +261,13 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
   transition: background-color 120ms ease;
 }
 .secondary:hover { background: var(--surface-hover); }
-.secondary[hidden] { display: none; }
 
 .note { font-size: 12px; line-height: 1.6; color: var(--ink-mute); margin-top: 8px; }
 .note.warning { color: var(--warn); font-weight: 600; }
-.note[hidden] { display: none; }
 /* 空の live region は読み上げ対象に残すため、display:none にせず余白だけをなくす。 */
 .note:empty { margin: 0; }
 
-/* 結果が出ても下の内容が大きくずれないように、場所を確保する。 */
-.status-area { min-height: 56px; margin-top: 8px; }
+.status-area { margin-top: 8px; }
 .status {
   font-size: 12px;
   font-weight: 600;
@@ -288,7 +284,6 @@ html:lang(ko) body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
 .status[data-tone="warning"] { color: var(--warn); }
 
 .last-capture { margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; }
-.last-capture[hidden] { display: none; }
 .last-capture h3 { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .last-capture p { overflow-wrap: anywhere; }
 

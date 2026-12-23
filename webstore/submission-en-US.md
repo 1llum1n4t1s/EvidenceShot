@@ -2,7 +2,6 @@
 
 ## 1. Basic Metadata
 - Extension Name: `EvidenceShot`
-- Version: `1.0.22`
 - Suggested Category: `Developer Tools` or `Productivity`
 - Store Language: `English (United States)`
 
@@ -35,7 +34,7 @@
 - `offscreen`: Compose and annotate images in a hidden document
 - `downloads`: Save generated screenshots through Chrome downloads
 - `clipboardWrite`: For the optional feature that copies the image to the clipboard when a capture finishes
-- Host permission (`https://support.kagayoi.com/*`): https://support.kagayoi.com/* communicates with Kagayoi Support, only when the user submits the popup's contact form, to verify the email address and send the inquiry. Captured images, the content of the page being viewed, and capture settings are never sent.
+- Host permission (`https://support.kagayoi.com/*`): https://support.kagayoi.com/* communicates with Kagayoi Support, only when the user submits the popup's contact form, to verify the email address and send the inquiry. The inquiry also includes the browser type and version, OS type and version, and CPU architecture to help investigate issues. Captured images, the content of the page being viewed, and capture settings are never sent.
 
 ## 6. Data Use Draft Answers
 - Data types collected (checked): `Personally identifiable information` / `Authentication information` / `Personal communications` (email address, optional name, category, subject, message, and email verification code entered when contacting support)
@@ -55,5 +54,5 @@
 ## 8. Final Checklist
 - [ ] Privacy policy URL is publicly reachable over HTTPS
 - [ ] Listing copy matches current functionality (WEBP, capture mode, footer text, support entry point)
-- [ ] At least 5 screenshots uploaded
+- [ ] All 4 screenshots uploaded
 - [ ] Permission explanations match manifest

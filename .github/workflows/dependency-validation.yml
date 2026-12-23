@@ -36,17 +36,24 @@ jobs:
         run: ./scripts/Initialize-BunBuild.ps1 -VersionFile 'package.json'
       - name: Validate native AMO listing HTTP boundary
         run: pwsh -NoProfile -File scripts/Test-AmoListing.ps1 -WorkDirectory "$RUNNER_TEMP/amo-listing-tests"
+      # 公開 workflow は CWS へ送信した後に AMO 側を検証するため、公開前の CI でも確かめる。
+      - name: Validate CWS publisher
+        run: pwsh -NoProfile -File scripts/Test-PublishCws.ps1 -WorkDirectory "$RUNNER_TEMP/cws-publisher-tests"
+      - name: Validate AMO publisher
+        run: pwsh -NoProfile -File scripts/Test-PublishAmo.ps1 -WorkDirectory "$RUNNER_TEMP/amo-publisher-tests"
+      - name: Validate Firefox archive builder
+        run: pwsh -NoProfile -File scripts/Test-FirefoxArchive.ps1 -WorkDirectory "$RUNNER_TEMP/firefox-archive-tests"
       - name: Install locked dependencies
         run: bun run deps
       - name: Test dependency security regressions
         run: bun --bun run test:dependencies
-      - name: Validate 1
+      - name: 同梱 UI の同期を検証
         run: bun --bun run sync:support --check
-      - name: Validate 2
+      - name: 撮影処理の回帰テスト
         run: bun test tests/capture-regressions.test.js
-      - name: Validate 3
+      - name: アイコンとストア画像を生成
         run: bun --bun run build
-      - name: Validate 4
+      - name: Firefox 用ビルドを検証
         run: bun --bun run build:firefox
-      - name: Validate 5
+      - name: web-ext lint（Firefox 成果物）
         run: bun --bun run web-ext lint --source-dir firefox-build

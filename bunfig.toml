@@ -3,4 +3,3 @@ bun = true
 
 [install]
 minimumReleaseAge = 86400
-minimumReleaseAgeExcludes = ["@kagayoi/support-extension@1.0.15","adm-zip@0.6.1"]

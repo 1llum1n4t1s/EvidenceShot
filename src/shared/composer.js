@@ -11,7 +11,6 @@
 //   globalThis.EvidenceShotComposer.finalize(sessionId, sessionSecret)           -> {ok, fileName, downloadUrl, savedAsFormat, footerFit, clipboardStatus, clipboardError, clipboardObjectUrl, error?}
 //   globalThis.EvidenceShotComposer.abort(sessionId, sessionSecret)              -> {ok, error?}
 //   globalThis.EvidenceShotComposer.revokeDownloadUrl(downloadUrl)               -> void
-//   globalThis.EvidenceShotComposer.purgeAllSessions()                           -> void
 (function initializeEvidenceShotComposer() {
   if (globalThis.EvidenceShotComposer) {
     return;
@@ -181,13 +180,13 @@
     if (
       !capture ||
       typeof capture.scrollY !== 'number' ||
-      (!(capture.blob instanceof Blob) && !capture.dataUrl)
+      !capture.dataUrl
     ) {
       return { ok: false, error: t('errCaptureDataInvalid', 'Captured data is invalid.') };
     }
     armCaptureSessionWatchdog(sessionId);
 
-    const bitmap = await createImageBitmapFromCapture(capture);
+    const bitmap = await createImageBitmapFromDataUrl(capture.dataUrl);
     try {
       if (captureSessions.get(sessionId) !== session) {
         return { ok: false, error: t('errCaptureSessionNotFound', 'Capture session not found.') };
@@ -335,6 +334,7 @@
           // SW / background 側は完了通知が来たら即 revoke を依頼する想定。
           scheduleDownloadUrlRevoke(clipboardObjectUrl);
         } catch (error) {
+          console.error('EvidenceShot: clipboard prepare failed', error);
           clipboardBlob = null;
           clipboardObjectUrl = null;
           clipboardResult = {
@@ -410,6 +410,7 @@
         _perfCtx: perf?.context || null,
       };
     } catch (error) {
+      console.error('EvidenceShot: finalize failed in composer', error);
       return {
         ok: false,
         error: normalizeUserMessage(
@@ -475,13 +476,6 @@
     return createImageBitmap(blob);
   }
 
-  async function createImageBitmapFromCapture(capture) {
-    if (capture.blob instanceof Blob) {
-      return createImageBitmap(capture.blob);
-    }
-    return createImageBitmapFromDataUrl(capture.dataUrl);
-  }
-
   async function buildOutputBlob(canvas, requestedFormat) {
     switch (requestedFormat) {
       case 'jpg':
@@ -522,12 +516,13 @@
   // ===== 改ざん検知用 PNG メタデータ埋め込み =====
   // PNG iTXt チャンクとして以下を埋め込む:
   //   EvidenceShot:Version       拡張機能バージョン
-  //   EvidenceShot:Timestamp     撮影時刻 (ISO 8601, UTC)
-  //   EvidenceShot:URL           クエリとハッシュを除いたページ URL
+  //   EvidenceShot:Timestamp     メタデータ生成時刻 (ISO 8601, UTC)
+  //   EvidenceShot:TimezoneOffset 生成時のタイムゾーンオフセット
+  //   EvidenceShot:URL          クエリとハッシュを除いたページ URL
   //   EvidenceShot:Title         ページタイトル
   //   EvidenceShot:IdatHashSha256  IDAT チャンクの結合バイト列の SHA-256
   // メタデータは IEND の前に挿入する。IDAT のハッシュを別フィールドに記録するため、
-  // tEXt 追加でハッシュ自体は変動しない (検証スクリプトで再計算可能)。
+  // iTXt 追加でハッシュ自体は変動しない (検証スクリプトで再計算可能)。
   // 完全な改ざん耐性ではないが、Photoshop で再エンコードされれば IDAT が変わり
   // ハッシュ不一致になるため、素人改変の検知には十分。
   async function embedEvidenceMetadataIntoPng(blob, meta) {
@@ -541,8 +536,9 @@
         return blob;
       }
 
-      // チャンク走査: IDAT バイト列の収集 + IEND の位置検出
-      const idatChunks = [];
+      // チャンク走査: IDAT のデータを bytes の先頭へ詰めて結合する + IEND の位置検出。
+      // 書込み先は常に読取り位置より前で、出力は元の blob から切り出す。
+      let idatLength = 0;
       let iendStart = -1;
       let offset = 8;
       while (offset + 12 <= bytes.length) {
@@ -550,7 +546,9 @@
           ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
         const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
         if (type === 'IDAT') {
-          idatChunks.push(bytes.subarray(offset + 8, offset + 8 + length));
+          const end = Math.min(offset + 8 + length, bytes.length);
+          bytes.copyWithin(idatLength, offset + 8, end);
+          idatLength += end - offset - 8;
         }
         if (type === 'IEND') {
           iendStart = offset;
@@ -558,22 +556,11 @@
         }
         offset += 12 + length;
       }
-      if (iendStart < 0 || idatChunks.length === 0) {
+      if (iendStart < 0 || idatLength === 0) {
         return blob;
       }
 
-      // IDAT 結合 → SHA-256
-      let idatBytes = idatChunks[0];
-      if (idatChunks.length > 1) {
-        const idatTotalLen = idatChunks.reduce((sum, c) => sum + c.length, 0);
-        idatBytes = new Uint8Array(idatTotalLen);
-        let writePos = 0;
-        for (const c of idatChunks) {
-          idatBytes.set(c, writePos);
-          writePos += c.length;
-        }
-      }
-      const hashBuf = await crypto.subtle.digest('SHA-256', idatBytes);
+      const hashBuf = await crypto.subtle.digest('SHA-256', bytes.subarray(0, idatLength));
       const hashHex = Array.from(new Uint8Array(hashBuf))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
@@ -676,7 +663,6 @@
     finalize: finalizeCaptureSession,
     abort: abortCaptureSession,
     revokeDownloadUrl,
-    purgeAllSessions,
     // Firefox event page では composer が既に常駐しているので warmup は no-op。
     // Chrome の offscreen adapter 側でのみ実体 (ensureOffscreenDocument) を持つ。
     warmup() { /* no-op */ },

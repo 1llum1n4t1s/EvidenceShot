@@ -13,7 +13,7 @@
 
 ## 撮影範囲とページ状態の不変条件
 
-- ページ全体撮影の末尾は開始時点の scroll range で固定する。撮影中の動的拡張は警告するが、計画を伸ばさない。
+- ページ全体撮影の末尾は開始時点の scroll range で固定する。撮影中の動的拡張は対象ページのコンソールへ Verbose レベルで記録するだけで、計画を伸ばさない。
 - `position: fixed` は重複写り込みを避けるため一時退避し、open Shadow DOM 内も探索する。closed Shadow DOM はアクセス不能なため対象外とする。
 - `position: sticky` は表や記事の見出しまで消す副作用を避けるため退避しない。
 - Content controller は挙動世代を `CONTROLLER_VERSION` として公開する。再注入時は同一版を含む既存 controller を dispose してページ状態を復元してから、新しい controller へ置き換える。

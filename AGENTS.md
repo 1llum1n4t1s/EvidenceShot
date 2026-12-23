@@ -21,7 +21,7 @@ Bun は `package.json` の `packageManager` (`bun@1.5.0`) を正本とする。`
 ## 開発コマンド
 
 ```bash
-bun install
+bun run deps                               # bun.lock どおりに依存を復元
 bun test tests/capture-regressions.test.js # 撮影処理の回帰テスト
 bun --bun run build                        # 問い合わせ UI 同期・アイコン・ストア画像
 bun --bun run build:firefox                # firefox-build/ を再生成

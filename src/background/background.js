@@ -224,11 +224,14 @@ function createOffscreenComposerAdapter() {
         sessionSecret,
         meta,
       });
-      let result = await sendOffscreenMessageWithTimeout(request).catch(() => undefined);
+      const send = () => sendOffscreenMessageWithTimeout(request).catch((error) => {
+        console.error('EvidenceShot: begin session failed', error);
+      });
+      let result = await send();
       if (!result?.ok) {
         // offscreen 側が version mismatch / 死んでいる等で失敗していたら作り直してリトライ
         await ensureOffscreenDocument({ force: true });
-        result = await sendOffscreenMessageWithTimeout(request).catch(() => undefined);
+        result = await send();
       }
       return result || { ok: false };
     },
@@ -299,26 +302,15 @@ const GLOBAL_LOCK_NAME = 'evidenceshot-capture-global';
 // 取得時点で外側に release 関数を渡し、release 呼び出しで内部 Promise を解決して callback を抜ける。
 function acquireExclusiveLock(name) {
   return new Promise((resolveOuter) => {
-    let releaseInternal = null;
-    const heldPromise = new Promise((resolve) => {
-      releaseInternal = resolve;
-    });
     navigator.locks
-      .request(name, { ifAvailable: true, mode: 'exclusive' }, async (lock) => {
+      .request(name, { ifAvailable: true, mode: 'exclusive' }, (lock) => {
         if (!lock) {
           // ifAvailable で他者が保持中なら lock=null。即座に null を返す。
           resolveOuter(null);
-          return;
+          return undefined;
         }
         // 取得成功 → release function を外に渡し、release 呼び出しまで保持。
-        resolveOuter(() => {
-          if (releaseInternal) {
-            const r = releaseInternal;
-            releaseInternal = null;
-            r();
-          }
-        });
-        await heldPromise;
+        return new Promise((release) => resolveOuter(release));
       })
       .catch((error) => {
         console.warn('EvidenceShot: navigator.locks.request failed', error);
@@ -330,8 +322,7 @@ function acquireExclusiveLock(name) {
 // 撮影スロット取得: タブロック → 拡張機能全体ロック の 2 段。
 // 競合時は { ok: false, conflict: 'tab' | 'window' } を返す。
 // 取得成功時の release() は両方を解放する idempotent な関数。
-async function tryAcquireCaptureSlot(tabId, windowId) {
-  void windowId; // 設計上は windowId 単位ではなく拡張機能全体で 1 件 (旧実装と同等)
+async function tryAcquireCaptureSlot(tabId) {
   const tabRelease = await acquireExclusiveLock(`${TAB_LOCK_PREFIX}${tabId}`);
   if (!tabRelease) {
     return { ok: false, conflict: 'tab' };
@@ -341,14 +332,11 @@ async function tryAcquireCaptureSlot(tabId, windowId) {
     tabRelease();
     return { ok: false, conflict: 'window' };
   }
-  let released = false;
   return {
     ok: true,
-    release: () => {
-      if (released) return;
-      released = true;
-      try { globalRelease(); } catch { /* no-op */ }
-      try { tabRelease(); } catch { /* no-op */ }
+    release() {
+      globalRelease();
+      tabRelease();
     },
   };
 }
@@ -489,19 +477,7 @@ async function captureActiveTabFromCommand(tabFromCommand) {
 
 async function completePendingClipboardCopy(tab, result) {
   const urlToRevoke = result.clipboardObjectUrl;
-  let clipResult;
-  try {
-    clipResult = await runClipboardDelegateWithRecovery(tab, urlToRevoke);
-  } catch (error) {
-    clipResult = {
-      ok: false,
-      error: normalizeUserMessage(
-        error?.message,
-        'errClipboardWriteFailed',
-        'Failed to copy to clipboard.'
-      ),
-    };
-  }
+  const clipResult = await runClipboardDelegateWithRecovery(tab, urlToRevoke);
 
   result.clipboardStatus = clipResult.ok
     ? (clipResult.clipboardStatus || CLIPBOARD_STATUS.COPIED)
@@ -509,9 +485,7 @@ async function completePendingClipboardCopy(tab, result) {
   result.clipboardError = clipResult.ok ? null : (clipResult.error || null);
   result.clipboardObjectUrl = null;
 
-  if (urlToRevoke) {
-    try { await Promise.resolve(composer.revokeDownloadUrl(urlToRevoke)); } catch { /* no-op */ }
-  }
+  try { await Promise.resolve(composer.revokeDownloadUrl(urlToRevoke)); } catch { /* no-op */ }
   try {
     await updateCaptureHistoryClipboardResult(
       result.historyId,
@@ -546,7 +520,7 @@ async function runClipboardDelegateWithRecovery(tab, clipboardObjectUrl) {
     }
     await chrome.tabs.update(tab.id, { active: true }).catch(() => {});
     // focus 伝搬待ち。Chrome の Tab Activation イベント → renderer の focus 通知に約 1〜2 frame。
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    await Shared.sleep(80);
   } catch { /* no-op */ }
   clipResult = await delegateClipboardCopyToContent(tab.id, clipboardObjectUrl);
   return clipResult;
@@ -736,6 +710,48 @@ function assertStepOk(result, fallbackKey, fallbackText) {
   }
 }
 
+// 1 画面分の撮影。照合 → スクロール → 照合 → 撮影 → 照合の順序を崩さない。
+async function captureSlice({ tabId, windowId, sessionId, index, previousCapturedAt, assertTargetActive, throwIfCancelled }) {
+  // captureVisibleTab の呼出間隔待ちは、content 側が scroll / layout settle と
+  // 環境照合を終える前に消化する。settle 後に長く待つと、その間の遅延描画や
+  // ユーザー操作で stepResult.scrollY と実際の撮影ピクセルがずれ得る。
+  const waitForRateLimit = previousCapturedAt
+    ? Math.max(0, CAPTURE_INTERVAL_MS - (Date.now() - previousCapturedAt))
+    : 0;
+  if (waitForRateLimit > 0) {
+    await Shared.sleep(waitForRateLimit);
+  }
+  throwIfCancelled();
+
+  await assertTargetActive();
+
+  const stepResult = await chrome.tabs.sendMessage(tabId, {
+    type: MESSAGE_TYPES.CAPTURE_STEP_V2,
+    payload: { sessionId, index },
+  });
+  throwIfCancelled();
+
+  assertStepOk(stepResult, 'errCaptureStepAdjustFailed', 'Failed to adjust scroll position.');
+
+  // captureVisibleTab は window 内の「現在の active tab」しか指定できない。
+  // 前後の状態照合に加え、往復切替も activity guard が失効として保持する。
+  await assertTargetActive();
+  const dataUrl = await chrome.tabs.captureVisibleTab(windowId, {
+    format: 'png',
+  });
+  if (typeof dataUrl === 'string' && dataUrl.length > MAX_CAPTURE_DATA_URL_LENGTH) {
+    throw new Error(t(
+      'errCaptureSliceTooLarge',
+      'Capture data is too large. Please shrink the window and try again.'
+    ));
+  }
+  const capturedAt = Date.now();
+  await assertTargetActive();
+  throwIfCancelled();
+
+  return { index, scrollY: stepResult.scrollY, dataUrl, capturedAt };
+}
+
 async function runCaptureWorkflow(
   tabId,
   { captureId = generateSecureToken(12), settings: requestedSettings } = {}
@@ -765,7 +781,7 @@ async function runCaptureWorkflow(
   }
   const capturePageIdentity = getCapturePageIdentity(tab.url);
 
-  const acquireResult = await tryAcquireCaptureSlot(tabId, tab.windowId);
+  const acquireResult = await tryAcquireCaptureSlot(tabId);
   if (!acquireResult.ok) {
     if (acquireResult.conflict === 'tab') {
       return {
@@ -836,7 +852,8 @@ async function runCaptureWorkflow(
 
   try {
     targetTabActivityGuard = createTargetTabActivityGuard(tabId, tab.windowId);
-    await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
+    const assertTargetActive = () => ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
+    await assertTargetActive();
 
     let settings;
     if (requestedSettings) {
@@ -877,9 +894,7 @@ async function runCaptureWorkflow(
     if (getCapturePageIdentity(plan?.url) !== capturePageIdentity) {
       throw createCapturePageChangedError();
     }
-    tiles = Array.isArray(plan.tiles) && plan.tiles.length > 0
-      ? plan.tiles
-      : [{ index: 0, startIndex: 0, endIndex: plan.positions.length - 1, startY: 0, cssHeight: plan.canvasHeight }];
+    tiles = plan.tiles;
     capture.totalSlices = plan.positions.length;
     capture.partCount = tiles.length;
 
@@ -887,23 +902,17 @@ async function runCaptureWorkflow(
       ? (tiles.length === 1 ? CLIPBOARD_STATUS.PENDING : CLIPBOARD_STATUS.SKIPPED_MULTIPART)
       : CLIPBOARD_STATUS.DISABLED;
     let clipboardError = null;
-    // popup へ伝搬する PNG blob URL。popup 側で fetch + clipboard.write する。
-    // offscreen / event page / content script では document.hasFocus() が常に false で
-    // 書込失敗するため、user activation を保持する popup context に書込を一本化している。
+    // クリップボード用の PNG blob URL。popup 起点は popup が、ショートカット起点は
+    // focus を保つ対象タブの content script が fetch + clipboard.write する。
+    // offscreen / event page では document.hasFocus() が常に false で書込失敗する。
     let clipboardObjectUrl = null;
-    let lastCapturedAt = 0;
     let lastCapture = null;
 
     for (const [tileIndex, tile] of tiles.entries()) {
       throwIfCancelled();
       capture.phase = 'capturing';
       capture.partIndex = tileIndex;
-      const tilePlan = {
-        ...plan,
-        canvasHeight: tile.cssHeight,
-        pageHeight: tile.cssHeight,
-        tileStartY: tile.startY,
-      };
+      const tilePlan = { ...plan, canvasHeight: tile.cssHeight };
       const tileSettings = {
         ...settings,
         copyToClipboard: Boolean(settings.copyToClipboard && tiles.length === 1),
@@ -941,52 +950,19 @@ async function runCaptureWorkflow(
       for (let idx = tile.startIndex; idx <= tile.endIndex; idx += 1) {
         let slice;
 
-        if (lastCapture && lastCapture.index === idx) {
+        if (lastCapture?.index === idx) {
           slice = lastCapture;
         } else {
-          // captureVisibleTab の呼出間隔待ちは、content 側が scroll / layout settle と
-          // 環境照合を終える前に消化する。settle 後に長く待つと、その間の遅延描画や
-          // ユーザー操作で stepResult.scrollY と実際の撮影ピクセルがずれ得る。
-          const waitForRateLimit = lastCapturedAt
-            ? Math.max(0, CAPTURE_INTERVAL_MS - (Date.now() - lastCapturedAt))
-            : 0;
-          if (waitForRateLimit > 0) {
-            await Shared.sleep(waitForRateLimit);
-          }
-          throwIfCancelled();
-
-          await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
-
-          const stepResult = await chrome.tabs.sendMessage(tabId, {
-            type: MESSAGE_TYPES.CAPTURE_STEP_V2,
-            payload: { sessionId, index: idx },
-          });
-          throwIfCancelled();
-
-          assertStepOk(stepResult, 'errCaptureStepAdjustFailed', 'Failed to adjust scroll position.');
-
-          // captureVisibleTab は window 内の「現在の active tab」しか指定できない。
-          // 前後の状態照合に加え、往復切替も activity guard が失効として保持する。
-          await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
-          const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
-            format: 'png',
-          });
-          if (typeof dataUrl === 'string' && dataUrl.length > MAX_CAPTURE_DATA_URL_LENGTH) {
-            throw new Error(t(
-              'errCaptureSliceTooLarge',
-              'Capture data is too large. Please shrink the window and try again.'
-            ));
-          }
-          lastCapturedAt = Date.now();
-          await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
-          throwIfCancelled();
-          capture.completedSlices = Math.max(capture.completedSlices, idx + 1);
-
-          slice = {
+          slice = await captureSlice({
+            tabId,
+            windowId: tab.windowId,
+            sessionId,
             index: idx,
-            scrollY: stepResult.scrollY,
-            dataUrl,
-          };
+            previousCapturedAt: lastCapture?.capturedAt ?? 0,
+            assertTargetActive,
+            throwIfCancelled,
+          });
+          capture.completedSlices = Math.max(capture.completedSlices, idx + 1);
           lastCapture = slice;
         }
 
@@ -998,10 +974,12 @@ async function runCaptureWorkflow(
         // catch で reject を握って Promise.resolve に正規化することで、await 側で例外でなく
         // { ok: false } として受けられるようにする (= 既存のエラー処理経路と整合)。
         pendingAddSlice = composer.addSlice(sessionId, sessionSecret, {
-          index: idx,
           scrollY: slice.scrollY - tile.startY,
           dataUrl: slice.dataUrl,
-        }).catch((error) => ({ ok: false, error: error?.message }));
+        }).catch((error) => {
+          console.error('EvidenceShot: add slice failed', error);
+          return { ok: false, error: error?.message };
+        });
         slicesAdded += 1;
       }
 
@@ -1015,7 +993,7 @@ async function runCaptureWorkflow(
       }
 
       // 遅延して届いた onActivated も finalize 前に拾い、不正なスライスを保存しない。
-      await ensureTargetTabStillActive(tabId, tab.windowId, targetTabActivityGuard, capturePageIdentity);
+      await assertTargetActive();
       // 確認と phase の切替は同じ同期区間で行う。最後のファイルの保存は中止できない。
       throwIfCancelled();
       capture.phase = 'saving';
@@ -1090,13 +1068,15 @@ async function runCaptureWorkflow(
     }
 
     // Web Locks ベースのロック解放。release は idempotent。
-    try { acquireResult?.release?.(); } catch { /* no-op */ }
+    acquireResult.release();
     globalThis.EvidenceShotPerf?.mark('runCaptureWorkflow:end');
   }
 }
 
 async function finalizeComposerCaptureSession(sessionId, sessionSecret) {
-  const result = await composer.finalize(sessionId, sessionSecret).catch(() => undefined);
+  const result = await composer.finalize(sessionId, sessionSecret).catch((error) => {
+    console.error('EvidenceShot: finalize failed', error);
+  });
 
   if (!result?.ok) {
     return {
@@ -1236,7 +1216,6 @@ async function delegateClipboardCopyToContent(tabId, clipboardObjectUrl) {
 
 function createTargetTabActivityGuard(tabId, windowId) {
   let invalidated = false;
-  let disposed = false;
 
   const onActivated = (activeInfo) => {
     if (activeInfo?.windowId === windowId && activeInfo.tabId !== tabId) {
@@ -1263,10 +1242,6 @@ function createTargetTabActivityGuard(tabId, windowId) {
       return invalidated;
     },
     dispose() {
-      if (disposed) {
-        return;
-      }
-      disposed = true;
       chrome.tabs.onActivated.removeListener(onActivated);
       chrome.tabs.onDetached.removeListener(onDetached);
       chrome.tabs.onRemoved.removeListener(onRemoved);
@@ -1332,15 +1307,7 @@ function downloadCapture(downloadUrl, fileName) {
       },
       (downloadId) => {
         if (chrome.runtime.lastError) {
-          reject(
-            new Error(
-              normalizeUserMessage(
-                chrome.runtime.lastError.message,
-                'errDownloadStartFailed',
-                'Failed to start download.'
-              )
-            )
-          );
+          reject(new Error(chrome.runtime.lastError.message));
           return;
         }
 

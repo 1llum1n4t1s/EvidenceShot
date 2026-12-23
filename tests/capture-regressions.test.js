@@ -69,7 +69,7 @@ function createFakeTimers() {
   };
 }
 
-function createBackgroundHarness() {
+function createBackgroundHarness({ normalizeUserMessage = (message, _key, fallback) => message || fallback } = {}) {
   const commandEvent = createMockEvent();
   const downloadsChanged = createMockEvent();
   const state = {
@@ -152,7 +152,7 @@ function createBackgroundHarness() {
   context.EvidenceShotShared = {
     isInjectionDeniedError: () => false,
     normalizeSettings: (settings) => ({ ...settings }),
-    normalizeUserMessage: (message, _key, fallback) => message || fallback,
+    normalizeUserMessage,
     respondAsync(promise, sendResponse) {
       Promise.resolve(promise).then(sendResponse, (error) => {
         sendResponse({ ok: false, error: error?.message || String(error) });
@@ -165,7 +165,6 @@ function createBackgroundHarness() {
     addSlice: async () => ({ ok: true }),
     begin: async () => ({ ok: true }),
     finalize: async () => state.composerResult,
-    purgeAllSessions: async () => {},
     async revokeDownloadUrl(url) {
       state.revokedUrls.push(url);
     },
@@ -240,25 +239,45 @@ test('download completion is part of the capture success contract', async () => 
   assert.deepEqual(state.revokedUrls, ['blob:download']);
 });
 
-test('shortcut command listener returns the capture promise', async () => {
-  const { context, state } = createBackgroundHarness();
-  vm.runInContext(
-    `let resolveTestCommand;
-     const testCommandPromise = new Promise((resolve) => { resolveTestCommand = resolve; });
-     captureActiveTabFromCommand = () => testCommandPromise;`,
-    context
-  );
+test('a localized download failure keeps the original browser message in the log', async () => {
+  const { chrome, context, state } = createBackgroundHarness({
+    normalizeUserMessage: (message, _key, fallback) => (/^[\x20-\x7e]*$/.test(message) ? '保存を開始できませんでした。' : message || fallback),
+  });
+  const warnings = [];
+  context.console.warn = (...args) => warnings.push(args.join(' '));
+  state.composerResult = { ok: true, downloadUrl: 'blob:download', fileName: 'evidence.png' };
+  state.download = (_options, callback) => {
+    chrome.runtime.lastError = { message: 'Invalid filename' };
+    callback(undefined);
+    chrome.runtime.lastError = null;
+  };
 
-  const [listenerResult] = state.commandEvent.emit('capture-active-tab', { id: 10 });
-  assert.equal(typeof listenerResult?.then, 'function');
-  let settled = false;
-  listenerResult.then(() => { settled = true; });
-  await Promise.resolve();
-  assert.equal(settled, false);
+  const failed = await vm.runInContext("finalizeComposerCaptureSession('session', 'secret')", context);
 
-  vm.runInContext('resolveTestCommand()', context);
-  await listenerResult;
-  assert.equal(settled, true);
+  assert.equal(failed.error, '保存を開始できませんでした。');
+  assert.deepEqual(warnings, ['EvidenceShot: download start failed Invalid filename']);
+});
+
+test('file name prefixes drop characters that browsers refuse to save', () => {
+  const context = vm.createContext({ URL, console: quietConsole() });
+  runSource(context, 'src/shared/constants.js');
+  runSource(context, 'src/shared/utils.js');
+  const { buildFileName, normalizeSettings } = context.EvidenceShotShared;
+
+  for (const [input, expected] of [
+    ['.draft', 'draft'],
+    ['~tmp~', 'tmp'],
+    [' . ~draft. ~ ', 'draft'],
+    ['a\u200Bb\u007Fc\u0085d\u00ADe\u202Ef\u2066g', 'abcdefg'],
+    ['a\uD800b\uFFFEc\uFDD0d\u{1FFFF}e', 'abcde'],
+    [`${'a'.repeat(59)}\u{1F600}`, 'a'.repeat(59)],
+    ['報告\u{1F600}', '報告\u{1F600}'],
+    ['.CON', '_CON'],
+  ]) {
+    assert.equal(normalizeSettings({ fileNamePrefix: input }).fileNamePrefix, expected, JSON.stringify(input));
+    assert.ok(buildFileName({ url: 'https://example.com/', format: 'png', prefix: input }).startsWith(`${expected}-`), JSON.stringify(input));
+  }
+  assert.match(buildFileName({ url: 'https://example.com/', format: 'png', prefix: '.~\u200B' }), /^screenshot-example\.com-/);
 });
 
 test('creating the first offscreen document does not warn that none exists', async () => {
@@ -708,6 +727,7 @@ function createComposerHarness() {
     TextEncoder,
     URL: HarnessURL,
     console: quietConsole(),
+    fetch: async () => ({ blob: async () => new Blob(['slice']) }),
     createImageBitmap: async (source) => {
       if (source instanceof Blob) {
         return state.bitmap;
@@ -813,10 +833,9 @@ test('canvas edge and captured bitmap dimensions are validated', async () => {
     height: 600,
     width: 900,
   };
-  context.testBlob = new Blob(['slice'], { type: 'image/png' });
   const added = await vm.runInContext(
     `EvidenceShotComposer.addSlice('valid', '${secret}', {
-      blob: testBlob,
+      dataUrl: 'data:image/png;base64,AA==',
       scrollY: 0
     })`,
     context
@@ -852,10 +871,9 @@ test('fractional DPR crop uses the same edge-rounded width for canvas and draw',
   assert.equal(state.canvases[0].width, 352);
 
   state.bitmap = { close() {}, height: 750, width: 500 };
-  context.testBlob = new Blob(['slice'], { type: 'image/png' });
   const added = await vm.runInContext(
     `EvidenceShotComposer.addSlice('fractional-crop', '${secret}', {
-      blob: testBlob,
+      dataUrl: 'data:image/png;base64,AA==',
       scrollY: 0
     })`,
     context
@@ -893,7 +911,7 @@ test('composer watchdog releases an orphaned canvas session', async () => {
 
   const missing = await vm.runInContext(
     `EvidenceShotComposer.addSlice('orphaned-composer', '${secret}', {
-      blob: new Blob(['slice']),
+      dataUrl: 'data:image/png;base64,AA==',
       scrollY: 0
     })`,
     context
@@ -1013,10 +1031,9 @@ test('trim failure preserves canvas width and releases both canvases and the sou
   assert.equal(begun.ok, true);
 
   state.bitmap = { close() {}, height: 600, width: 800 };
-  context.testBlob = new Blob(['slice'], { type: 'image/png' });
   const added = await vm.runInContext(
     `EvidenceShotComposer.addSlice('trim-failure', '${secret}', {
-      blob: testBlob,
+      dataUrl: 'data:image/png;base64,AA==',
       scrollY: 0
     })`,
     context
@@ -1296,13 +1313,15 @@ test('result badges distinguish partial, cancelled and copy failure', () => {
   assert.equal(badge({ ok: false }), 'err');
 });
 
-test('the badge clear timer of an earlier shortcut capture does not erase the next badge', async () => {
+test('the shortcut listener promise covers the whole capture and an earlier badge timer does not erase the next badge', async () => {
   const { context, state } = createBackgroundHarness();
   const timers = createFakeTimers();
   context.setTimeout = timers.setTimeout;
   context.clearTimeout = timers.clearTimeout;
   vm.runInContext("runCaptureWorkflowWithHistory = async () => ({ ok: true })", context);
-  await state.commandEvent.emit('capture-active-tab', { id: 10 })[0];
+  const [running] = state.commandEvent.emit('capture-active-tab', { id: 10 });
+  assert.equal(typeof running?.then, 'function');
+  await running;
   assert.equal(timers.size, 1);
 
   vm.runInContext("runCaptureWorkflowWithHistory = async () => ({ ok: false })", context);

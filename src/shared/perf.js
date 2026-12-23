@@ -71,10 +71,6 @@
     }
   }
 
-  function reset() {
-    marks.length = 0;
-  }
-
   // 自身の marks を抜き出して空にする。storage を経由できない context (offscreen 等の
   // 一部 context で chrome.storage.local.set が silent fail するケース) で、return 値に
   // marks を載せて他 context にバケツリレーで届けるための補助 API。
@@ -99,7 +95,6 @@
   globalThis.EvidenceShotPerf = Object.freeze({
     mark,
     flush,
-    reset,
     drainMarks,
     ingestMarks,
     context: ctx,

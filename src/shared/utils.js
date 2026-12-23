@@ -52,12 +52,8 @@
     return fallback;
   }
 
-  function cloneDefaultSettings() {
-    return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-  }
-
   function normalizeSettings(candidate = {}) {
-    const base = cloneDefaultSettings();
+    const base = DEFAULT_SETTINGS;
     const legacyCaptureMode =
       typeof candidate.fullPage === 'boolean'
         ? (candidate.fullPage ? 'fullPage' : 'viewport')
@@ -77,13 +73,7 @@
         typeof candidate.timestampIncludeTimezone === 'boolean'
           ? candidate.timestampIncludeTimezone
           : base.timestampIncludeTimezone,
-      footerText:
-        typeof candidate.footerText === 'string'
-          // 制御文字 (C0/DEL) と zero-width / RTL/LTR 制御 (U+200B-U+200F, U+202A-U+202E)
-          // を除去。Canvas fillText は単一行描画だが、双方向制御文字は描画順を乱して
-          // 視覚的偽装を許すため落とす。
-          ? sanitizeFooterText(candidate.footerText)
-          : base.footerText,
+      footerText: sanitizeFooterText(candidate.footerText),
       captureMode: VALID_CAPTURE_MODES.has(candidate.captureMode)
         ? candidate.captureMode
         : legacyCaptureMode || base.captureMode,
@@ -113,11 +103,14 @@
     if (typeof raw !== 'string') {
       return '';
     }
+    // Chrome の downloads API は、制御・書式・非文字をどこでも、空白・. ・~ を両端で拒否する。
     const stripped = raw
-      .replace(/[\x00-\x1f\\\/:*?"<>|]/g, '')
+      .replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Noncharacter_Code_Point}\\/:*?"<>|]/gu, '')
       .trim()
       .slice(0, 60)
-      .replace(/[.\s]+$/, '');
+      // slice がサロゲートペアを割ると単独サロゲートが残る。
+      .replace(/\p{Cs}/gu, '')
+      .replace(/^[.~\s]+|[.~\s]+$/g, '');
     if (/^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\..+)?$/i.test(stripped)) {
       return `_${stripped}`;
     }
@@ -329,6 +322,7 @@
         sendResponse(response);
       })
       .catch((error) => {
+        console.error('EvidenceShot: request failed', error);
         sendResponse({
           ok: false,
           error: normalizeUserMessage(error?.message, fallbackKey, fallbackText),
@@ -337,7 +331,6 @@
   }
 
   globalThis.EvidenceShotShared = {
-    cloneDefaultSettings,
     normalizeSettings,
     loadSettings,
     saveSettings,

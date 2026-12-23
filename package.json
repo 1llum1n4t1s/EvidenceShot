@@ -32,22 +32,15 @@
     "css-what": "^8.1.0",
     "parse5": "^8.1.1",
     "semver": "^7.8.6",
-    "adm-zip@>=0.5.9 <0.6.1": ">=0.6.1",
-    "brace-expansion@<1.1.18": ">=1.1.18",
-    "fast-uri@>=3.0.0 <3.1.5": ">=3.1.5",
-    "js-yaml@>=4.0.0 <4.3.1": ">=4.3.1",
-    "minimatch": "^11.0.8",
-    "multimatch": "^8.0.0"
+    "minimatch": "^11.0.8"
   },
   "packageManager": "bun@1.5.0",
   "trustedDependencies": [
     "puppeteer",
-    "sharp",
-    "spawn-sync"
+    "sharp"
   ],
   "patchedDependencies": {
     "@eslint/eslintrc@3.3.7": "patches/@eslint%2Feslintrc@3.3.7.patch",
-    "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch",
     "@eslint/config-array@0.21.2": "patches/@eslint%2Fconfig-array@0.21.2.patch"
   }
 }

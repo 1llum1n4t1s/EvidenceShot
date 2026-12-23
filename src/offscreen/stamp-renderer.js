@@ -41,8 +41,7 @@
     }
 
     if (timestampMetrics && parts.includes('timestamp')) {
-      drawStamp(context, canvas, style, timestampText, timestampMetrics, margin, 'right');
-      result.timestampBox = toBox(canvas, margin, timestampMetrics, 'right');
+      result.timestampBox = drawStamp(context, canvas, style, timestampText, timestampMetrics, margin, 'right');
     }
 
     const footerText = String(options.footerText || '').trim().slice(0, 80);
@@ -53,9 +52,8 @@
       context.restore();
       result.footerFit = fitted.fit;
       if (fitted.metrics) {
-        drawStamp(context, canvas, style, fitted.text, fitted.metrics, margin, 'left');
+        result.footerBox = drawStamp(context, canvas, style, fitted.text, fitted.metrics, margin, 'left');
         result.footerText = fitted.text;
-        result.footerBox = toBox(canvas, margin, fitted.metrics, 'left');
       }
     }
 
@@ -63,14 +61,13 @@
   }
 
   function drawStamp(context, canvas, style, text, metrics, margin, position) {
+    const { w, h } = metrics;
+    const { left, top } = placeBox(canvas, margin, w, h, position);
     context.save();
     context.textBaseline = 'middle';
-    STAMP_STYLES[style](context, canvas, text, metrics, margin, position);
+    STAMP_STYLES[style](context, text, { ...metrics, left, top });
     context.restore();
-  }
-
-  function toBox(canvas, margin, { w, h }, position) {
-    return { ...placeBox(canvas, margin, w, h, position), width: w, height: h };
+    return { left, top, width: w, height: h };
   }
 
   function fitFooter(context, style, text, baseSize, available) {
@@ -180,6 +177,7 @@
       w: measured.width + fontSize * padX * 2,
       h: fontSize * (padY * 2 + 1),
       fontSize,
+      textX: fontSize * padX,
     };
   }
 
@@ -200,9 +198,8 @@
   // -------------------------------------------------------------------------
 
   // 01 manuscript: 公文書 — 二重枠 + 朱の左罫 + 角の認印
-  function drawManuscript(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawManuscript(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
 
     context.fillStyle = '#fbfaf6';
     context.fillRect(left, top, w, h);
@@ -228,7 +225,7 @@
     context.font = font;
     context.fillStyle = '#1a1818';
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.98, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
 
     // 右下に認印 (空円)
     context.strokeStyle = '#a3221a';
@@ -240,9 +237,8 @@
   }
 
   // 02 seal: 朱印 (角印) — 二重角枠 + 擦れ
-  function drawSeal(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawSeal(context, text, box) {
+    const { left, top, font, w, h } = box;
 
     // 和紙風背景 (印影を浮き立たせる)
     context.fillStyle = '#fdf7e8';
@@ -269,13 +265,12 @@
     context.font = font;
     context.fillStyle = seal;
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.82, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   // 03 ledger: 会計台帳 — アイボリー紙 + 深緑罫
-  function drawLedger(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawLedger(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
     const accent = '#0d5440';
 
     context.fillStyle = '#f4ead4';
@@ -313,13 +308,12 @@
     context.font = font;
     context.fillStyle = accent;
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.86, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   // 04 blueprint: 青焼き図面 — 紺地 + L字コーナーマーク + 細格子
-  function drawBlueprint(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawBlueprint(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
 
     context.fillStyle = '#0d2840';
     context.fillRect(left, top, w, h);
@@ -352,7 +346,7 @@
     context.font = font;
     context.fillStyle = '#bae8ff';
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.94, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   function drawCornerL(context, x, y, len, dx, dy) {
@@ -364,10 +358,9 @@
   }
 
   // 05 terminal: CLI — 黒地 + 緑文字 + $ プロンプト + ブロックカーソル
-  function drawTerminal(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
+  function drawTerminal(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
     const promptText = `$ ${text}`;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
 
     context.fillStyle = '#0c0c0d';
     context.fillRect(left, top, w, h);
@@ -390,10 +383,9 @@
   }
 
   // 06 receipt: 感熱レシート — 灰色紙 + 上下ジザギ + ハサミマーク
-  function drawReceipt(context, canvas, text, metrics, margin, position) {
+  function drawReceipt(context, text, box) {
     const zig = 6;
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+    const { left, top, font, w, h, fontSize } = box;
 
     context.fillStyle = '#e8e3d8';
     // 中央帯
@@ -426,13 +418,12 @@
     // 本文 (黒)
     context.font = font;
     context.fillStyle = '#1a1818';
-    context.fillText(text, left + fontSize * 0.94, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   // 07 kraft: クラフト紙タグ — 茶背景 + 紐穴 + 縦罫
-  function drawKraft(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawKraft(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
 
     const grad = context.createLinearGradient(left, top, left, top + h);
     grad.addColorStop(0, '#a08366');
@@ -463,13 +454,12 @@
     context.font = font;
     context.fillStyle = '#fdf7e8';
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.98, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   // 08 carbon: カーボン複写 — ベージュ紙 + 紫黒文字の複写ズレ
-  function drawCarbon(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawCarbon(context, text, box) {
+    const { left, top, font, w, h } = box;
 
     context.fillStyle = '#e8dfc8';
     context.fillRect(left, top, w, h);
@@ -486,16 +476,15 @@
     context.font = font;
     context.textBaseline = 'middle';
     context.fillStyle = 'rgba(70, 40, 90, 0.32)';
-    context.fillText(text, left + fontSize * 0.82 + 1.2, top + h / 2 + 0.8);
+    context.fillText(text, left + box.textX + 1.2, top + h / 2 + 0.8);
     // 本文
     context.fillStyle = '#2a1b3d';
-    context.fillText(text, left + fontSize * 0.82, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   // 09 stencil: ステンシル — 黒地 + 上下に黄ハザード斜めストライプ
-  function drawStencil(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawStencil(context, text, box) {
+    const { left, top, font, w, h } = box;
 
     context.fillStyle = '#101010';
     context.fillRect(left, top, w, h);
@@ -508,7 +497,7 @@
     context.font = font;
     context.fillStyle = '#f7c100';
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.94, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   function drawHazardStripe(context, x, y, w, h, color) {
@@ -531,9 +520,8 @@
   }
 
   // 10 wax-seal: 蝋封 — 深紅丸 + 金枠 + 鋸歯
-  function drawWaxSeal(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawWaxSeal(context, text, box) {
+    const { left, top, font, w, h } = box;
     const cx = left + w / 2;
     const cy = top + h / 2;
     const radius = h / 2;
@@ -585,13 +573,12 @@
     context.font = font;
     context.fillStyle = '#f5dba0';
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.86, cy);
+    context.fillText(text, left + box.textX, cy);
   }
 
   // 11 microfiche: マイクロフィルム — 黒地 + フィルム穴 + クロスヘア
-  function drawMicrofiche(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawMicrofiche(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
 
     context.fillStyle = '#0d0d0e';
     context.fillRect(left, top, w, h);
@@ -617,7 +604,7 @@
     context.font = font;
     context.fillStyle = '#d8a155';
     context.textBaseline = 'middle';
-    context.fillText(text, left + fontSize * 0.94, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
   }
 
   function drawCrosshair(context, cx, cy, size) {
@@ -628,9 +615,8 @@
   }
 
   // 12 postit: 黄色付箋 — 微回転 + テープアクセント + 影
-  function drawPostit(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawPostit(context, text, box) {
+    const { left, top, font, w, h, fontSize } = box;
     const cx = left + w / 2;
     const cy = top + h / 2;
 
@@ -659,15 +645,14 @@
     context.font = font;
     context.fillStyle = '#1a1818';
     context.textBaseline = 'middle';
-    context.fillText(text, -w / 2 + fontSize * 0.86, 0);
+    context.fillText(text, -w / 2 + box.textX, 0);
 
     context.restore();
   }
 
   // 13 chalk: 黒板チョーク — 黒板 + チョーク粉 + 白文字
-  function drawChalk(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawChalk(context, text, box) {
+    const { left, top, font, w, h } = box;
 
     // 黒板色 (緑寄り墨)
     const grad = context.createLinearGradient(left, top, left + w, top + h);
@@ -691,14 +676,13 @@
     context.textBaseline = 'middle';
     context.shadowColor = 'rgba(245, 242, 232, 0.32)';
     context.shadowBlur = 1.6;
-    context.fillText(text, left + fontSize * 0.9, top + h / 2);
+    context.fillText(text, left + box.textX, top + h / 2);
     context.shadowColor = 'transparent';
   }
 
   // 14 typewriter: タイプライター — 紙地 + 文字毎 Y ズレ + インクにじみ
-  function drawTypewriter(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawTypewriter(context, text, box) {
+    const { left, top, font, w, h } = box;
 
     context.fillStyle = '#f4ead4';
     context.fillRect(left, top, w, h);
@@ -719,7 +703,7 @@
     context.fillStyle = '#221813';
     context.textBaseline = 'middle';
 
-    let x = left + fontSize * 0.86;
+    let x = left + box.textX;
     const cy = top + h / 2;
     const chars = Array.from(text);
     for (let i = 0; i < chars.length; i += 1) {
@@ -731,9 +715,8 @@
   }
 
   // 15 neon: ネオン — 黒地 + ピンク&シアン二重グロー
-  function drawNeon(context, canvas, text, metrics, margin, position) {
-    const { font, w, h, fontSize } = metrics;
-    const { left, top } = placeBox(canvas, margin, w, h, position);
+  function drawNeon(context, text, box) {
+    const { left, top, font, w, h } = box;
 
     context.fillStyle = '#0a0a14';
     context.fillRect(left, top, w, h);
@@ -760,7 +743,7 @@
     // 合算で十分な発光感が出る)。
     context.font = font;
     context.textBaseline = 'middle';
-    const textX = left + fontSize * 0.98;
+    const textX = left + box.textX;
     const textY = top + h / 2;
 
     context.fillStyle = '#3df0ff';

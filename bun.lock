@@ -1,5 +1,5 @@
 {
-  "lockfileVersion": 3,
+  "lockfileVersion": 2,
   "configVersion": 1,
   "workspaces": {
     "": {
@@ -19,25 +19,11 @@
   "patchedDependencies": {
     "@eslint/eslintrc@3.3.7": "patches/@eslint%2Feslintrc@3.3.7.patch",
     "@eslint/config-array@0.21.2": "patches/@eslint%2Fconfig-array@0.21.2.patch",
-    "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch",
   },
   "overrides": {
-    "adm-zip@>=0.5.9 <0.6.1": {
-      ".": ">=0.6.1",
-    },
-    "brace-expansion@<1.1.18": {
-      ".": ">=1.1.18",
-    },
     "cross-spawn": "^7.1.2",
     "css-what": "^8.1.0",
-    "fast-uri@>=3.0.0 <3.1.5": {
-      ".": ">=3.1.5",
-    },
-    "js-yaml@>=4.0.0 <4.3.1": {
-      ".": ">=4.3.1",
-    },
     "minimatch": "^11.0.8",
-    "multimatch": "^8.0.0",
     "node-forge": "1.4.5",
     "parse5": "^8.1.1",
     "semver": "^7.8.6",

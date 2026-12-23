@@ -51,7 +51,7 @@
       'src/content/capture.js',
     ],
     OFFSCREEN_DOCUMENT_PATH: 'src/offscreen/offscreen.html',
-    OFFSCREEN_INTERFACE_VERSION: 19,
+    OFFSCREEN_INTERFACE_VERSION: 20,
     DEFAULT_SETTINGS: {
       format: 'png',
       timestampEnabled: true,
