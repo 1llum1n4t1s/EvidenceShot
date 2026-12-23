@@ -16,7 +16,7 @@ Used to capture the currently active tab when the user explicitly starts a captu
 
 ### storage
 
-Used to save local extension settings such as image format, timestamp options, timestamp size, capture mode, and footer text\. It also keeps a history of the last 50 captures on your device (time, result, file name, format, page count, download IDs, clipboard result, and failure message). The history is not sent anywhere. File names can contain the site's host name.
+Used to save local extension settings such as image format, timestamp options, timestamp size, capture mode, and footer text. It also keeps a history of the last 50 captures on your device (time, result, file name, format, page count, download IDs, clipboard result, and failure message). The history is not sent anywhere. File names can contain the site's host name.
 
 ### scripting
 

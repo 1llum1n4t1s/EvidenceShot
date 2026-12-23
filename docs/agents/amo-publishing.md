@@ -6,4 +6,6 @@
 
 `publish.yml` の AMO 提出は、Chrome 側の step が失敗しても実行し、テストと Firefox 成果物の lint (step id `verify`) が成功した場合に限る。検証に失敗した成果物を提出しないため、workflow を変えるときもこの条件を保つ。
 
-掲載情報と画像の追加は `pwsh -NoProfile -File scripts/Update-AmoListing.ps1` で更新する。認証は既存の `AMO_JWT_ISSUER` / `AMO_JWT_SECRET` を使用する。`-MetadataOnly` / `-PreviewsOnly` で対象を選び、`-DryRun` は外部接続せずmetadataを表示する。画像は既存分を消さず追加する。HTTP境界は `scripts/Test-AmoListing.ps1 -WorkDirectory <絶対作業パス>` で確認する。
+掲載文とプライバシーポリシーは Edictora で更新する（`edictora amo diff --item evidenceshot` で差分を確かめ、`edictora amo push --item evidenceshot --yes` で反映する。審査を待たずに公開されうる）。正本は `webstore/store-listing.firefox.{ja,en}.txt` と `docs/privacy-policy-ja.md`・`docs/privacy-policy.md`。`webstore/store-listing.txt` の内容を変えたら Firefox 用にも反映する。
+
+画像の追加は `pwsh -NoProfile -File scripts/Update-AmoListing.ps1 -PreviewsOnly` で行う。`-MetadataOnly` と引数なしの実行は Chrome 用の掲載文で上書きするため、掲載文の更新には使わない。認証は既存の `AMO_JWT_ISSUER` / `AMO_JWT_SECRET` を使用する。`-MetadataOnly` / `-PreviewsOnly` で対象を選び、`-DryRun` は外部接続せずmetadataを表示する。画像は既存分を消さず追加する。HTTP境界は `scripts/Test-AmoListing.ps1 -WorkDirectory <絶対作業パス>` で確認する。
