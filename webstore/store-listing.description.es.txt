@@ -31,4 +31,4 @@ Notas
 Permisos y tratamiento de los datos
 - No se utiliza ningún permiso de acceso permanente a todos los sitios. La captura se realiza solo en la pestaña actual y únicamente cuando usted la inicia
 - Las imágenes capturadas solo se guardan en la carpeta de descargas del dispositivo y no se envían al exterior
-- El contenido que introduzca en el formulario de contacto solo se envía a Kagayoi Support cuando usted lo envía
+- El contenido que introduzca en el formulario de contacto, junto con el tipo y la versión del navegador y del sistema operativo y la arquitectura de la CPU (para investigar problemas), solo se envía a Kagayoi Support cuando usted envía el formulario

@@ -31,4 +31,4 @@ Remarques
 Autorisations et traitement des données
 - Aucune autorisation d’accès permanent à tous les sites n’est utilisée. La capture n’a lieu que sur l’onglet actuel, et uniquement lorsque vous la lancez
 - Les images capturées sont simplement enregistrées dans le dossier de téléchargement de l’appareil et ne sont envoyées nulle part
-- Le contenu saisi dans le formulaire de contact n’est envoyé à Kagayoi Support que lorsque vous l’envoyez
+- Le contenu saisi dans le formulaire de contact, ainsi que le type et la version du navigateur et du système d’exploitation et l’architecture du processeur (pour analyser les problèmes), ne sont envoyés à Kagayoi Support que lorsque vous envoyez le formulaire

@@ -31,4 +31,4 @@ Hinweise
 Berechtigungen und Datenverarbeitung
 - Es wird keine Berechtigung für den dauerhaften Zugriff auf alle Websites verwendet. Aufnahmen erfolgen nur für den aktuellen Tab und nur dann, wenn Sie sie auslösen
 - Aufgenommene Bilder werden lediglich im Downloadordner des Geräts gespeichert und nicht nach außen gesendet
-- Was Sie in das Kontaktformular eingeben, wird nur dann an Kagayoi Support gesendet, wenn Sie das Formular absenden
+- Ihre Eingaben im Kontaktformular sowie Typ und Version von Browser und Betriebssystem und die CPU-Architektur (zur Fehleranalyse) werden nur dann an Kagayoi Support gesendet, wenn Sie das Formular absenden

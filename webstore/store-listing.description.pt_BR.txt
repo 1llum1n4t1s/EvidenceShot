@@ -31,4 +31,4 @@ Observações
 Permissões e tratamento de dados
 - Nenhuma permissão de acesso permanente a todos os sites é usada. A captura é feita apenas na aba atual e somente quando você a inicia
 - As imagens capturadas são apenas salvas na pasta de downloads do dispositivo e não são enviadas para lugar nenhum
-- O que você digitar no formulário de contato só é enviado ao Kagayoi Support quando você o enviar
+- O que você digitar no formulário de contato, junto com o tipo e a versão do navegador e do sistema operacional e a arquitetura da CPU (para investigar problemas), só é enviado ao Kagayoi Support quando você enviar o formulário

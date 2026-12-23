@@ -31,4 +31,4 @@ Notes
 Permissions and data
 - No always-on access to every site. Captures run only on the current tab, and only when you start them
 - Captured images are saved to your download folder and are never sent anywhere
-- What you enter in the contact form is sent to Kagayoi Support only when you submit it
+- What you enter in the contact form, along with your browser and OS type and version and CPU architecture (used to investigate issues), is sent to Kagayoi Support only when you submit it
