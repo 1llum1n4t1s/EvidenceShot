@@ -13,7 +13,7 @@ $body = @{
     summary=@{ja='Web テスト向けに、表示領域 / スクロール連結 / 中央本文のスクリーンショットを 15 種の日時スタンプ入りで保存できる拡張機能。PNG 出力には改ざん検知用の iTXt メタデータを自動付与します。';'en-US'='A Firefox extension for evidence-style screenshots (viewport / full-page stitched / main column) with 15 timestamp overlay styles. PNG output embeds tamper-detection iTXt metadata for auditing.'}
     description=@{ja=(Get-Content "$root/webstore/store-listing.txt" -Raw).Trim();'en-US'=(Get-Content "$root/webstore/store-listing.en-US.txt" -Raw).Trim()}
     homepage=@{ja=$repo;'en-US'=$repo}; support_url=@{ja="$repo/issues";'en-US'="$repo/issues"}
-    support_email=@{ja='1llum1n4t1@duck.com';'en-US'='1llum1n4t1@duck.com'}
+    support_email=@{ja='contact@kagayoi.com';'en-US'='contact@kagayoi.com'}
     has_privacy_policy=$true
     privacy_policy=@{ja=(Get-Content "$root/docs/privacy-policy-ja.md" -Raw).Trim();'en-US'=(Get-Content "$root/docs/privacy-policy.md" -Raw).Trim()}
     categories=@('web-development'); tags=@('download');is_experimental=$false;requires_payment=$false
